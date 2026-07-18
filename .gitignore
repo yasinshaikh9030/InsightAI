@@ -1,0 +1,35 @@
+# Python virtual environment
+venv/
+.venv/
+env/
+ENV/
+
+# Python compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# App environment keys
+.env
+.env.local
+.env.*.local
+
+# Frontend node modules & builds
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# Local databases and vector stores
+backend/database/sales.db
+backend/database/history.json
+backend/database/pdfs.json
+backend/chroma_db/
+backend/uploads/
+
+# OS specific files
+.DS_Store
+Thumbs.db
+
+# IDE settings
+.vscode/
+.idea/

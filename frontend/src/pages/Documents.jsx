@@ -1,0 +1,120 @@
+import React, { useState, useEffect } from 'react';
+import UploadPDF from '../components/UploadPDF';
+import { FileText, Database, HardDrive, RefreshCw, CheckCircle, HelpCircle } from 'lucide-react';
+import axios from 'axios';
+
+function Documents() {
+  const [pdfs, setPdfs] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const fetchPdfs = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get("http://localhost:8000/api/pdf/list");
+      setPdfs(response.data);
+    } catch (err) {
+      console.error("Failed to load PDF list:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPdfs();
+  }, []);
+
+  const handleUploadSuccess = () => {
+    fetchPdfs();
+  };
+
+  return (
+    <div className="flex-1 overflow-y-auto bg-[#FCFCFC] p-8">
+      <div className="max-w-4xl mx-auto flex flex-col gap-8">
+        
+        {/* Header */}
+        <div>
+          <h2 className="text-xl font-bold text-dark m-0">Unstructured Document Indexing (RAG)</h2>
+          <p className="text-sm text-gray-400 mt-1">Upload reports, policies, or guidelines to extract text, create vector embeddings, and save to ChromaDB.</p>
+        </div>
+
+        {/* Upload Component */}
+        <UploadPDF onUploadSuccess={handleUploadSuccess} />
+
+        {/* Existing PDFs Catalog */}
+        <div className="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm">
+          <div className="flex items-center justify-between border-b border-gray-50 pb-4 mb-6">
+            <div className="flex items-center gap-2">
+              <Database className="w-5 h-5 text-primary" />
+              <h3 className="text-sm font-bold text-dark">Vector Store Index (ChromaDB)</h3>
+            </div>
+            <button 
+              onClick={fetchPdfs} 
+              className="text-gray-400 hover:text-primary transition-colors"
+              title="Refresh vector list"
+              disabled={loading}
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            </button>
+          </div>
+
+          {pdfs.length === 0 ? (
+            <div className="text-center py-12 text-gray-400 text-sm bg-secondary/20 rounded-2xl border border-gray-100/50">
+              <FileText className="w-8 h-8 text-gray-300 mx-auto mb-2" />
+              <p className="font-semibold">No documents indexed yet</p>
+              <p className="text-xs text-gray-400 mt-0.5">Vector database is currently empty.</p>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {pdfs.map((pdf, idx) => (
+                <div 
+                  key={idx}
+                  className="flex items-center justify-between p-4 rounded-2xl bg-secondary/25 border border-gray-100 hover:bg-secondary/40 transition-colors"
+                >
+                  <div className="flex items-center gap-3 overflow-hidden pr-4">
+                    <div className="bg-primary/10 text-primary p-2.5 rounded-xl shrink-0">
+                      <FileText className="w-5 h-5" />
+                    </div>
+                    <div className="overflow-hidden">
+                      <h4 className="text-xs font-bold text-dark truncate">{pdf.filename}</h4>
+                      <div className="flex items-center gap-4 text-[10px] text-gray-400 mt-1 font-medium">
+                        <span className="flex items-center gap-1">
+                          <HardDrive className="w-3.5 h-3.5" />
+                          {(pdf.stats?.char_count / 1000).toFixed(1)}k chars
+                        </span>
+                        <span>
+                          {pdf.stats?.chunk_count} vector chunks
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-1.5 bg-emerald-50 text-emerald-600 px-3 py-1 rounded-xl text-[10px] font-bold border border-emerald-100 shrink-0">
+                    <CheckCircle className="w-3.5 h-3.5 fill-emerald-50" />
+                    Indexed
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Guidelines Helper */}
+        <div className="bg-primary/5 border border-primary/10 rounded-3xl p-6 flex gap-4">
+          <div className="bg-primary/10 text-primary p-3 rounded-2xl shrink-0 h-fit">
+            <HelpCircle className="w-6 h-6" />
+          </div>
+          <div>
+            <h4 className="text-sm font-bold text-dark">Semantic Retrieval inside Chat</h4>
+            <p className="text-xs text-gray-600 leading-relaxed mt-1">
+              Once documents are listed above as **Indexed**, you can query them directly in the chat workspace. 
+              The agent will dynamically determine that you are asking about document context, trigger the `PDFSearchTool` to fetch the relevant text sections, and summarize the final answers using Google Gemini.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+export default Documents;
