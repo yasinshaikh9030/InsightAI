@@ -1,3 +1,4 @@
+import time
 from langchain_classic.agents import AgentExecutor, create_react_agent
 # pyrefly: ignore [missing-import]
 from langchain_core.prompts import PromptTemplate
@@ -11,6 +12,7 @@ from backend.tools.promotion_tool import execute_promotion_query
 from backend.tools.pdf_search_tool import search_pdf_documents
 from backend.database import get_all_tables_schemas
 from backend.services.chart_service import extract_charts_from_text
+from backend.services.mlflow_service import log_llm_interaction
 from backend.utils.history import save_chat_message, load_chat_history
 from backend.models import ChatResponse, ChartData
 
@@ -28,8 +30,10 @@ def get_llm() -> ChatGroq:
 
 def run_analytics_agent(query: str, session_id: str) -> ChatResponse:
     """
-    Runs the ReAct Agent on the user's natural language query.
+    Runs the ReAct Agent on the user's natural language query and logs usage to MLflow.
     """
+    start_time = time.time()
+    
     # 0. Bypassing for simple greetings or general conversational triggers
     clean_query = query.lower().strip().replace("?", "").replace(".", "")
     greetings = {"hello", "hi", "hey", "greetings", "good morning", "good afternoon", "good evening", "hola", "help"}
@@ -50,27 +54,40 @@ def run_analytics_agent(query: str, session_id: str) -> ChatResponse:
         )
         save_chat_message(session_id, "user", query)
         save_chat_message(session_id, "assistant", greeting_response)
+        
+        execution_time = time.time() - start_time
+        log_llm_interaction(
+            query=query,
+            session_id=session_id,
+            response_text=greeting_response,
+            latency=execution_time,
+            charts_count=0,
+            model_name=LLM_MODEL,
+            status="SUCCESS"
+        )
+        
         return ChatResponse(
             response=greeting_response,
             session_id=session_id,
             charts=[]
         )
 
-    # 1. Setup LLM & Tools
-    llm = get_llm()
-    tools = [
-        get_db_schema, 
-        execute_sales_query, 
-        execute_inventory_query, 
-        execute_promotion_query, 
-        search_pdf_documents
-    ]
-    
-    # 2. Build Prompt Template
-    schemas = get_all_tables_schemas()
-    
-    # Standard ReAct prompt format
-    template = SYSTEM_PROMPT + """
+    try:
+        # 1. Setup LLM & Tools
+        llm = get_llm()
+        tools = [
+            get_db_schema, 
+            execute_sales_query, 
+            execute_inventory_query, 
+            execute_promotion_query, 
+            search_pdf_documents
+        ]
+        
+        # 2. Build Prompt Template
+        schemas = get_all_tables_schemas()
+        
+        # Standard ReAct prompt format
+        template = SYSTEM_PROMPT + """
 
 You have access to the following tools:
 
@@ -96,61 +113,86 @@ Let's begin!
 Question: {input}
 Thought: {agent_scratchpad}"""
 
-    prompt = PromptTemplate.from_template(template)
-    prompt = prompt.partial(database_schemas=schemas)
-    
-    # 3. Create and execute ReAct Agent
-    agent = create_react_agent(llm, tools, prompt)
-    agent_executor = AgentExecutor(
-        agent=agent,
-        tools=tools,
-        verbose=True,
-        handle_parsing_errors=True,
-        max_iterations=10
-    )
-    
-    # Inject chat history context into input if available
-    chat_history = load_chat_history(session_id)
-    history_context = ""
-    if chat_history:
-        history_context = "Previous Conversation History:\n"
-        for m in chat_history[-5:]: # last 5 messages for context
-            role_str = "User" if m["role"] == "user" else "Assistant"
-            history_context += f"{role_str}: {m['content']}\n"
-        history_context += "\nNew Question: "
+        prompt = PromptTemplate.from_template(template)
+        prompt = prompt.partial(database_schemas=schemas)
         
-    full_input = f"{history_context}{query}"
-    
-    # Execute agent
-    result = agent_executor.invoke({"input": full_input})
-    output_text = result.get("output", "I apologize, but I could not formulate a response.")
-    
-    # 4. Extract Recharts configuration JSON from text (if any) and clean the text
-    clean_text, parsed_charts = extract_charts_from_text(output_text)
-    
-    # Convert dict charts to ChartData models
-    charts_models = []
-    for chart in parsed_charts:
-        try:
-            charts_models.append(
-                ChartData(
-                    type=chart.get("type", "bar"),
-                    title=chart.get("title", "Data Visualization"),
-                    data=chart.get("data", []),
-                    xAxisKey=chart.get("xAxisKey", ""),
-                    yAxisKeys=chart.get("yAxisKeys", []),
-                    colors=chart.get("colors")
-                )
-            )
-        except Exception as e:
-            print(f"Error casting chart to model: {e}")
+        # 3. Create and execute ReAct Agent
+        agent = create_react_agent(llm, tools, prompt)
+        agent_executor = AgentExecutor(
+            agent=agent,
+            tools=tools,
+            verbose=True,
+            handle_parsing_errors=True,
+            max_iterations=10
+        )
+        
+        # Inject chat history context into input if available
+        chat_history = load_chat_history(session_id)
+        history_context = ""
+        if chat_history:
+            history_context = "Previous Conversation History:\n"
+            for m in chat_history[-5:]: # last 5 messages for context
+                role_str = "User" if m["role"] == "user" else "Assistant"
+                history_context += f"{role_str}: {m['content']}\n"
+            history_context += "\nNew Question: "
             
-    # 5. Save user message and clean assistant message to history
-    save_chat_message(session_id, "user", query)
-    save_chat_message(session_id, "assistant", clean_text, charts=parsed_charts)
-    
-    return ChatResponse(
-        response=clean_text,
-        session_id=session_id,
-        charts=charts_models
-    )
+        full_input = f"{history_context}{query}"
+        
+        # Execute agent
+        result = agent_executor.invoke({"input": full_input})
+        output_text = result.get("output", "I apologize, but I could not formulate a response.")
+        
+        # 4. Extract Recharts configuration JSON from text (if any) and clean the text
+        clean_text, parsed_charts = extract_charts_from_text(output_text)
+        
+        # Convert dict charts to ChartData models
+        charts_models = []
+        for chart in parsed_charts:
+            try:
+                charts_models.append(
+                    ChartData(
+                        type=chart.get("type", "bar"),
+                        title=chart.get("title", "Data Visualization"),
+                        data=chart.get("data", []),
+                        xAxisKey=chart.get("xAxisKey", ""),
+                        yAxisKeys=chart.get("yAxisKeys", []),
+                        colors=chart.get("colors")
+                    )
+                )
+            except Exception as e:
+                print(f"Error casting chart to model: {e}")
+                
+        # 5. Save user message and clean assistant message to history
+        save_chat_message(session_id, "user", query)
+        save_chat_message(session_id, "assistant", clean_text, charts=parsed_charts)
+        
+        execution_time = time.time() - start_time
+        log_llm_interaction(
+            query=query,
+            session_id=session_id,
+            response_text=clean_text,
+            latency=execution_time,
+            charts_count=len(charts_models),
+            model_name=LLM_MODEL,
+            status="SUCCESS"
+        )
+        
+        return ChatResponse(
+            response=clean_text,
+            session_id=session_id,
+            charts=charts_models
+        )
+    except Exception as e:
+        execution_time = time.time() - start_time
+        log_llm_interaction(
+            query=query,
+            session_id=session_id,
+            response_text="",
+            latency=execution_time,
+            charts_count=0,
+            model_name=LLM_MODEL,
+            status="ERROR",
+            error_message=str(e)
+        )
+        raise e
+

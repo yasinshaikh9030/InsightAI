@@ -23,6 +23,9 @@
 * **Embedding Model:** HuggingFace `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions, runs locally)
 * **Document Processing:** PyMuPDF (`fitz`) with automatic scanned page fallback handling
 
+### **MLOps & Tracking**
+* **MLflow:** SQLite-backed tracking server for LLM usage monitoring, user query logging, latency metrics, and prompt/response artifact storage.
+
 ### **Utilities**
 * `python-dotenv` (Environment variable management)
 * `pydantic` v2 (Strict data models and payload validation)
@@ -65,6 +68,7 @@ pip install -r backend/requirements.txt
 Create a file named `.env` inside the `backend/` directory:
 ```env
 GROQ_API_KEY=your_groq_api_key_here
+MLFLOW_TRACKING_URI=sqlite:///c:/Users/yasin/VSCODE/InsightAI/mlflow/mlflow.db
 ```
 *(Get a free API key from [Groq Console](https://console.groq.com/))*
 
@@ -82,22 +86,32 @@ npm install
 
 ### **4. Running the Application**
 
-#### **Start Backend Server:**
-From the project root directory (`InsightAI/`):
+To run the full stack along with MLflow tracking, start each service in a separate terminal tab from the project root (`InsightAI/`):
+
+#### **1️⃣ Start Backend Server:**
 ```bash
 python -m uvicorn backend.app:app --host 0.0.0.0 --port 8000 --reload
 ```
-*Backend will run at:* `http://localhost:8000`
+*Backend API will run at:* `http://localhost:8000`
 
-#### **Start Frontend Dev Server:**
-From the `frontend/` directory:
+#### **2️⃣ Start Frontend Dev Server:**
 ```bash
+cd frontend
 npm run dev
 ```
-*Frontend will run at:* `http://localhost:5173`
+*Frontend Web App will run at:* `http://localhost:5173`
+
+#### **3️⃣ Start MLflow Tracking UI:**
+```bash
+mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db --port 5000
+```
+*or on Windows, simply double-click / run:* `.\run_mlflow.bat`
+
+*MLflow Dashboard will run at:* `http://localhost:5000`
 
 ---
 
 ## 🤝 Open for Collaboration
 
 We welcome feedback, suggestions, and contributions! Feel free to open an issue or submit a pull request to help improve **InsightAI**.
+

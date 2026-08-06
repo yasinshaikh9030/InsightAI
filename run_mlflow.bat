@@ -1,0 +1,3 @@
+@echo off
+echo Launching MLflow UI for InsightAI...
+mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db --port 5000

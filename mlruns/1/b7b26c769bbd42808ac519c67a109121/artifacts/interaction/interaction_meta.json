@@ -1,0 +1,10 @@
+{
+  "session_id": "verify-session-1",
+  "query": "hello",
+  "response": "### Summary\nHello! I am InsightAI, your AI business analytics assistant.\n\n### Key Metrics\n* System status: Online & active\n* Available Databases: SQLite (Sales/Inventory/Promotions), ChromaDB (RAG PDFs)\n\n### Insights\nI can run complex aggregations on your business tables or search through vectorized files for semantic information.\n\n### Recommendation\nTo start analysis:\n1. Upload a CSV file in the **CSV Analytics** tab to populate SQLite tables.\n2. Upload a PDF guide in the **PDF Documents** tab.\n3. Ask a question like: *'Which branch had the highest gross income?'* or *'Search company guidelines'*",
+  "latency_seconds": 0.02265024185180664,
+  "charts_count": 0,
+  "model_name": "llama-3.3-70b-versatile",
+  "status": "SUCCESS",
+  "error_message": null
+}

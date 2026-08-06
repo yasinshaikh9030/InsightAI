@@ -1,0 +1,15 @@
+### Summary
+Hello! I am InsightAI, your AI business analytics assistant.
+
+### Key Metrics
+* System status: Online & active
+* Available Databases: SQLite (Sales/Inventory/Promotions), ChromaDB (RAG PDFs)
+
+### Insights
+I can run complex aggregations on your business tables or search through vectorized files for semantic information.
+
+### Recommendation
+To start analysis:
+1. Upload a CSV file in the **CSV Analytics** tab to populate SQLite tables.
+2. Upload a PDF guide in the **PDF Documents** tab.
+3. Ask a question like: *'Which branch had the highest gross income?'* or *'Search company guidelines'*

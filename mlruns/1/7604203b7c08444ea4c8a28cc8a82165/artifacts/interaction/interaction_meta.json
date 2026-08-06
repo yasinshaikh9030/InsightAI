@@ -1,0 +1,10 @@
+{
+  "session_id": "test-session-12345",
+  "query": "What is the top selling product category?",
+  "response": "### Summary\nTop category is Electronics with $50,000 gross income.\n\n### Key Metrics\n- Total Sales: $50,000",
+  "latency_seconds": 1.23,
+  "charts_count": 1,
+  "model_name": "llama-3.3-70b-versatile",
+  "status": "SUCCESS",
+  "error_message": null
+}

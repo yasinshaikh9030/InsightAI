@@ -16,11 +16,19 @@ else:
 UPLOAD_DIR = BASE_DIR / "uploads"
 DATABASE_DIR = BASE_DIR / "database"
 CHROMA_DB_DIR = BASE_DIR / "chroma_db"
+MLFLOW_DIR = BASE_DIR.parent / "mlflow"
 
 # Ensure directories exist
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 DATABASE_DIR.mkdir(parents=True, exist_ok=True)
 CHROMA_DB_DIR.mkdir(parents=True, exist_ok=True)
+MLFLOW_DIR.mkdir(parents=True, exist_ok=True)
+
+# MLflow tracking configuration
+MLFLOW_DB_PATH = MLFLOW_DIR / "mlflow.db"
+MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", f"sqlite:///{MLFLOW_DB_PATH.as_posix()}")
+MLFLOW_EXPERIMENT_NAME = os.getenv("MLFLOW_EXPERIMENT_NAME", "InsightAI_LLM_Tracking")
+
 
 # Database path
 SQLITE_DB_PATH = DATABASE_DIR / "sales.db"
