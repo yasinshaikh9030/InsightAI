@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { UploadCloud, CheckCircle, AlertCircle, FileSpreadsheet, Layers, BarChart2 } from 'lucide-react';
 import axios from 'axios';
+import { API_BASE_URL } from '../api/config';
 
 function UploadCSV({ onUploadSuccess }) {
   const [dragActive, setDragActive] = useState(false);
@@ -33,7 +34,7 @@ function UploadCSV({ onUploadSuccess }) {
     formData.append("file", file);
 
     try {
-      const response = await axios.post("http://localhost:8000/api/csv/upload", formData, {
+      const response = await axios.post(`${API_BASE_URL}/api/csv/upload`, formData, {
         headers: { "Content-Type": "multipart/form-data" }
       });
       setProfile(response.data);

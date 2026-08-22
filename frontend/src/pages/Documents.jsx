@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import UploadPDF from '../components/UploadPDF';
 import { FileText, Database, HardDrive, RefreshCw, CheckCircle, HelpCircle, ExternalLink, Cloud, Trash2 } from 'lucide-react';
 import axios from 'axios';
+import { API_BASE_URL } from '../api/config';
 
 function Documents() {
   const [pdfs, setPdfs] = useState([]);
@@ -11,7 +12,7 @@ function Documents() {
   const fetchPdfs = async () => {
     setLoading(true);
     try {
-      const response = await axios.get("http://localhost:8000/api/pdf/list");
+      const response = await axios.get(`${API_BASE_URL}/api/pdf/list`);
       setPdfs(response.data);
     } catch (err) {
       console.error("Failed to load PDF list:", err);
@@ -33,7 +34,7 @@ function Documents() {
 
     setDeletingFile(filename);
     try {
-      await axios.delete(`http://localhost:8000/api/pdf/${encodeURIComponent(filename)}`);
+      await axios.delete(`${API_BASE_URL}/api/pdf/${encodeURIComponent(filename)}`);
       setPdfs(prev => prev.filter(p => p.filename !== filename));
     } catch (err) {
       console.error("Failed to delete PDF:", err);

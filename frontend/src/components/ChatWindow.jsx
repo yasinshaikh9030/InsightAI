@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import { Send, Download, Sparkles, BrainCircuit, User } from 'lucide-react';
 import axios from 'axios';
 import Charts from './Charts';
+import { API_BASE_URL } from '../api/config';
 
 function ChatWindow({ sessionId, onSessionCreated, refreshHistory }) {
   const [messages, setMessages] = useState([]);
@@ -32,7 +33,7 @@ function ChatWindow({ sessionId, onSessionCreated, refreshHistory }) {
       try {
         setLoading(true);
         setError(null);
-        const response = await axios.get(`http://localhost:8000/api/chat/history/${sessionId}`);
+        const response = await axios.get(`${API_BASE_URL}/api/chat/history/${sessionId}`);
         setMessages(response.data);
       } catch (err) {
         setError("Could not load chat history. Ensure the server is online.");
@@ -57,7 +58,7 @@ function ChatWindow({ sessionId, onSessionCreated, refreshHistory }) {
     setMessages(prev => [...prev, { role: 'user', content: userMessage, timestamp: new Date().toISOString() }]);
 
     try {
-      const response = await axios.post("http://localhost:8000/api/chat", {
+      const response = await axios.post(`${API_BASE_URL}/api/chat`, {
         message: userMessage,
         session_id: sessionId || null
       });
@@ -80,7 +81,7 @@ function ChatWindow({ sessionId, onSessionCreated, refreshHistory }) {
         refreshHistory();
       }
     } catch (err) {
-      setError(err.response?.data?.detail || "Agent was unable to respond. Please make sure the Gemini API key is configured.");
+      setError(err.response?.data?.detail || "Agent was unable to respond. Please make sure the Groq API key is configured.");
     } finally {
       setLoading(false);
     }
@@ -89,7 +90,7 @@ function ChatWindow({ sessionId, onSessionCreated, refreshHistory }) {
   const downloadReport = async () => {
     if (!sessionId) return;
     try {
-      const response = await axios.get(`http://localhost:8000/api/chat/report/${sessionId}`);
+      const response = await axios.get(`${API_BASE_URL}/api/chat/report/${sessionId}`);
       const blob = new Blob([response.data], { type: 'text/markdown;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");

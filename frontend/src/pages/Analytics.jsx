@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import UploadCSV from '../components/UploadCSV';
 import { Database, FileSpreadsheet, RefreshCw, BarChart2, Layers, Trash2 } from 'lucide-react';
 import axios from 'axios';
+import { API_BASE_URL } from '../api/config';
 
 function Analytics() {
   const [tables, setTables] = useState([]);
@@ -12,7 +13,7 @@ function Analytics() {
 
   const fetchTables = async () => {
     try {
-      const response = await axios.get("http://localhost:8000/api/csv/tables");
+      const response = await axios.get(`${API_BASE_URL}/api/csv/tables`);
       setTables(response.data);
       if (response.data.length > 0 && !selectedTable) {
         // Default to first table
@@ -32,7 +33,7 @@ function Analytics() {
     setLoading(true);
     setError(null);
     try {
-      const response = await axios.get(`http://localhost:8000/api/csv/tables/${tableName}`);
+      const response = await axios.get(`${API_BASE_URL}/api/csv/tables/${tableName}`);
       setTableProfile(response.data);
     } catch (err) {
       setError(`Failed to retrieve profile for table ${tableName}.`);
@@ -48,7 +49,7 @@ function Analytics() {
     }
     try {
       setLoading(true);
-      await axios.delete(`http://localhost:8000/api/csv/tables/${tableName}`);
+      await axios.delete(`${API_BASE_URL}/api/csv/tables/${tableName}`);
       const updatedTables = tables.filter(t => t !== tableName);
       setTables(updatedTables);
       if (updatedTables.length > 0) {
@@ -78,7 +79,7 @@ function Analytics() {
         {/* Header */}
         <div>
           <h2 className="text-xl font-bold text-dark m-0">Structured CSV Analytics</h2>
-          <p className="text-sm text-gray-400 mt-1">Upload CSV datasets to automatically clean, profile, and index them in the SQLite analytics database.</p>
+          <p className="text-sm text-gray-400 mt-1">Upload CSV datasets to automatically clean, profile, and index them in the Neon PostgreSQL cloud database.</p>
         </div>
 
         {/* Upload Component */}
@@ -90,7 +91,7 @@ function Analytics() {
             <div className="flex items-center justify-between border-b border-gray-50 pb-4 mb-6">
               <div className="flex items-center gap-2">
                 <Database className="w-5 h-5 text-primary" />
-                <h3 className="text-sm font-bold text-dark">SQLite Database Catalog</h3>
+                <h3 className="text-sm font-bold text-dark">Neon PostgreSQL Database Catalog</h3>
               </div>
               <div className="flex items-center gap-4">
                 {selectedTable && (

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { BrainCircuit, Cpu, Database, CheckCircle, XCircle } from 'lucide-react';
 import axios from 'axios';
+import { API_BASE_URL } from '../api/config';
 
 function Navbar() {
   const [apiStatus, setApiStatus] = useState('checking');
@@ -8,7 +9,7 @@ function Navbar() {
   useEffect(() => {
     const checkHealth = async () => {
       try {
-        const response = await axios.get('http://localhost:8000/api/health');
+        const response = await axios.get(`${API_BASE_URL}/api/health`);
         if (response.data && response.data.status === 'healthy') {
           setApiStatus('online');
         } else {
@@ -43,7 +44,7 @@ function Navbar() {
       <div className="flex items-center gap-5 text-sm font-medium">
         <div className="flex items-center gap-2 text-gray-500 bg-secondary/80 px-3 py-1.5 rounded-full border border-gray-100">
           <Database className="w-4 h-4 text-primary" />
-          <span>SQLite Engine</span>
+          <span>Neon PostgreSQL</span>
         </div>
         
         <div className="flex items-center gap-2 text-gray-500 bg-secondary/80 px-3 py-1.5 rounded-full border border-gray-100">

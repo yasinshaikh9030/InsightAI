@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import ChatWindow from '../components/ChatWindow';
 import History from '../components/History';
 import axios from 'axios';
+import { API_BASE_URL } from '../api/config';
 
 function Dashboard() {
   const [sessions, setSessions] = useState([]);
@@ -9,7 +10,7 @@ function Dashboard() {
 
   const fetchSessions = async () => {
     try {
-      const response = await axios.get("http://localhost:8000/api/chat/sessions");
+      const response = await axios.get(`${API_BASE_URL}/api/chat/sessions`);
       setSessions(response.data);
     } catch (err) {
       console.error("Failed to load chat sessions:", err);
@@ -26,7 +27,7 @@ function Dashboard() {
 
   const handleDeleteSession = async (sessionId) => {
     try {
-      await axios.delete(`http://localhost:8000/api/chat/history/${sessionId}`);
+      await axios.delete(`${API_BASE_URL}/api/chat/history/${sessionId}`);
       if (currentSessionId === sessionId) {
         setCurrentSessionId(null);
       }

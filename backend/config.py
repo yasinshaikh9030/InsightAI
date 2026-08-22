@@ -30,9 +30,14 @@ MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", f"sqlite:///{MLFLOW_DB_PA
 MLFLOW_EXPERIMENT_NAME = os.getenv("MLFLOW_EXPERIMENT_NAME", "InsightAI_LLM_Tracking")
 
 
-# Database path
-SQLITE_DB_PATH = DATABASE_DIR / "sales.db"
-DATABASE_URL = f"sqlite:///{SQLITE_DB_PATH}"
+# Database — uses Neon PostgreSQL URL from .env (DATABASE_URL).
+# Falls back to local SQLite only if DATABASE_URL is not set.
+_sqlite_fallback = f"sqlite:///{DATABASE_DIR / 'sales.db'}"
+_raw_db_url = os.getenv("DATABASE_URL", _sqlite_fallback)
+if _raw_db_url.startswith("postgres://"):
+    _raw_db_url = _raw_db_url.replace("postgres://", "postgresql://", 1)
+DATABASE_URL = _raw_db_url
+
 
 # API Keys
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")

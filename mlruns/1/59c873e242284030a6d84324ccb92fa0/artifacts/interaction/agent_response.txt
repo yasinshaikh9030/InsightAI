@@ -1,0 +1,26 @@
+### Summary  
+The most recent product line in the dataset is **Health and beauty**. Its monthly sales from January to March 2019 are as follows:
+
+| Month | Total Sales |
+|-------|-------------|
+| Jan‑2019 | $16,383.20 |
+| Feb‑2019 | $14,602.30 |
+| Mar‑2019 | $18,208.30 |
+
+### Key Metrics
+- **Highest monthly sales:** March 2019 ($18,208.30)  
+- **Lowest monthly sales:** February 2019 ($14,602.30)  
+- **Month‑over‑month change:**  
+  - Jan → Feb: -10.9%  
+  - Feb → Mar: +24.9%  
+
+### Insights
+1. **Seasonal Upswing:** The category shows a clear rebound in March after a dip in February, suggesting a possible seasonal or promotional effect.  
+2. **Volatility:** Sales fluctuate significantly month‑to‑month, indicating that demand for Health and beauty products may be sensitive to external factors (e.g., marketing campaigns, holidays).  
+
+### Recommendation
+- **Investigate the March spike:** Review marketing activities, inventory levels, and pricing changes during February‑March to identify drivers of the increase.  
+- **Stabilize February performance:** Consider targeted promotions or inventory adjustments in the low‑sales month to smooth revenue.  
+- **Expand data coverage:** Extend the analysis to include more recent months to confirm whether the March trend is sustained.  
+
+### Visualizations (Interactive Charts)
