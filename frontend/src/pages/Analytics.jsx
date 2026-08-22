@@ -78,7 +78,7 @@ function Analytics() {
         {/* Header */}
         <div>
           <h2 className="text-xl font-bold text-dark m-0">Structured CSV Analytics</h2>
-          <p className="text-sm text-gray-400 mt-1">Upload CSV datasets to automatically clean, profile, and index them in the SQLite analytics database.</p>
+          <p className="text-sm text-gray-400 mt-1">Upload CSV datasets to automatically clean, profile, and index them in the Neon PostgreSQL cloud database.</p>
         </div>
 
         {/* Upload Component */}
@@ -90,7 +90,7 @@ function Analytics() {
             <div className="flex items-center justify-between border-b border-gray-50 pb-4 mb-6">
               <div className="flex items-center gap-2">
                 <Database className="w-5 h-5 text-primary" />
-                <h3 className="text-sm font-bold text-dark">SQLite Database Catalog</h3>
+                <h3 className="text-sm font-bold text-dark">Neon PostgreSQL Database Catalog</h3>
               </div>
               <div className="flex items-center gap-4">
                 {selectedTable && (

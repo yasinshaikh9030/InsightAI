@@ -5,9 +5,10 @@ import pandas as pd
 @tool
 def execute_promotion_query(query: str) -> str:
     """
-    Executes a SELECT SQL query on the SQLite database for promotion-related tables 
+    Executes a SELECT SQL query on the PostgreSQL database (Neon) for promotion-related tables 
     (e.g., promotions, campaigns, discounts, ads, marketing).
     Use this tool to check campaign effectiveness, discount performance, and promotional metrics.
+    Use standard SQL with double-quoted identifiers if needed (e.g. SELECT * FROM "promotions" LIMIT 10).
     """
     query_upper = query.upper().strip()
     if not query_upper.startswith("SELECT"):

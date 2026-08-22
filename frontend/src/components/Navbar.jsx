@@ -43,7 +43,7 @@ function Navbar() {
       <div className="flex items-center gap-5 text-sm font-medium">
         <div className="flex items-center gap-2 text-gray-500 bg-secondary/80 px-3 py-1.5 rounded-full border border-gray-100">
           <Database className="w-4 h-4 text-primary" />
-          <span>SQLite Engine</span>
+          <span>Neon PostgreSQL</span>
         </div>
         
         <div className="flex items-center gap-2 text-gray-500 bg-secondary/80 px-3 py-1.5 rounded-full border border-gray-100">

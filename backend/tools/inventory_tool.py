@@ -5,9 +5,10 @@ import pandas as pd
 @tool
 def execute_inventory_query(query: str) -> str:
     """
-    Executes a SELECT SQL query on the SQLite database for inventory-related tables 
+    Executes a SELECT SQL query on the PostgreSQL database (Neon) for inventory-related tables 
     (e.g., inventory, stocks, warehouse, products). 
     Use this tool to check inventory levels, stockouts, product details, and warehouse status.
+    Use standard SQL with double-quoted identifiers if needed (e.g. SELECT * FROM "inventory" LIMIT 10).
     """
     query_upper = query.upper().strip()
     if not query_upper.startswith("SELECT"):
