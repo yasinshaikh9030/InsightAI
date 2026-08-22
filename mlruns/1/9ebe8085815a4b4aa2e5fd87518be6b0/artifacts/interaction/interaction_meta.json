@@ -1,0 +1,10 @@
+{
+  "session_id": "test_sess_20b",
+  "query": "Which branch has highest sales?",
+  "response": "",
+  "latency_seconds": 13.082043170928955,
+  "charts_count": 0,
+  "model_name": "openai/gpt-oss-20b",
+  "status": "ERROR",
+  "error_message": "Tool choice is none, but model called a tool"
+}

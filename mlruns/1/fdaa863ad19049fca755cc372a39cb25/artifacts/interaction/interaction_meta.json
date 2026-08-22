@@ -1,0 +1,10 @@
+{
+  "session_id": "sess_final_test",
+  "query": "Which branch has the highest sales?",
+  "response": "",
+  "latency_seconds": 0.0014872550964355469,
+  "charts_count": 0,
+  "model_name": "openai/gpt-oss-20b",
+  "status": "ERROR",
+  "error_message": "name 'os' is not defined"
+}

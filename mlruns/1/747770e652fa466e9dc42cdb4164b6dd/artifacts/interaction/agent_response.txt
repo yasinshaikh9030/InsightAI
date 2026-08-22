@@ -1,0 +1,11 @@
+### Summary
+I searched the supermarket database for any records related to “raiyan” but found no matching entries.  
+
+### Key Metrics
+- **Records found:** 0  
+
+### Insights
+- The term “raiyan” does not appear in the current dataset, so no sales, inventory, or promotion metrics can be provided.  
+
+### Recommendation
+- If “raiyan” refers to a new product, brand, or campaign, consider adding relevant records to the database or uploading related documents so that future queries can retrieve actionable insights.

@@ -1,0 +1,10 @@
+{
+  "session_id": "66d1b347-3e84-43d3-9bdf-65275788bf75",
+  "query": "raiyan info",
+  "response": "### Summary\nI searched the supermarket database for any records related to \u201craiyan\u201d but found no matching entries.  \n\n### Key Metrics\n- **Records found:** 0  \n\n### Insights\n- The term \u201craiyan\u201d does not appear in the current dataset, so no sales, inventory, or promotion metrics can be provided.  \n\n### Recommendation\n- If \u201craiyan\u201d refers to a new product, brand, or campaign, consider adding relevant records to the database or uploading related documents so that future queries can retrieve actionable insights.",
+  "latency_seconds": 21.1544828414917,
+  "charts_count": 0,
+  "model_name": "openai/gpt-oss-20b",
+  "status": "SUCCESS",
+  "error_message": null
+}

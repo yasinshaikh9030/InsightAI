@@ -1,0 +1,10 @@
+{
+  "session_id": "test_session_123",
+  "query": "What tables are in the database?",
+  "response": "",
+  "latency_seconds": 3.2690348625183105,
+  "charts_count": 0,
+  "model_name": "llama-3.3-70b-versatile",
+  "status": "ERROR",
+  "error_message": "Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}"
+}

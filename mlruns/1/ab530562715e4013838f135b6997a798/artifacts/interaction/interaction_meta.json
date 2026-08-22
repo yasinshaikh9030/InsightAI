@@ -1,0 +1,10 @@
+{
+  "session_id": "sess_utf8",
+  "query": "Which branch has highest sales?",
+  "response": "",
+  "latency_seconds": 25.55712604522705,
+  "charts_count": 0,
+  "model_name": "openai/gpt-oss-120b",
+  "status": "ERROR",
+  "error_message": "Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kag1874yffdsj2ymkr7tzam0` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5567, Requested 2475. Please try again in 315ms. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}"
+}

@@ -133,6 +133,11 @@ function UploadPDF({ onUploadSuccess }) {
                 <p className="text-xs text-emerald-600 flex items-center gap-1 mt-0.5">
                   Vector index loaded successfully in ChromaDB
                 </p>
+                {result.url && (
+                  <p className="text-xs text-sky-600 font-medium mt-1">
+                    ☁️ Saved to Cloudinary: <a href={result.url} target="_blank" rel="noreferrer" className="underline font-bold hover:text-sky-800">View file</a>
+                  </p>
+                )}
               </div>
             </div>
           </div>

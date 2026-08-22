@@ -1,0 +1,10 @@
+{
+  "session_id": "20186db1-8b2d-4ba7-8d47-d3c7c8b0ea80",
+  "query": "raiyan tech stack",
+  "response": "",
+  "latency_seconds": 0.3885922431945801,
+  "charts_count": 0,
+  "model_name": "llama-3.3-70b-versatile",
+  "status": "ERROR",
+  "error_message": "Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}"
+}

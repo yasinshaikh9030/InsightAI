@@ -1,0 +1,10 @@
+{
+  "session_id": "06396f1c-12f0-490a-a531-3209c84d9364",
+  "query": "Which product lines are performing best in regional sales?",
+  "response": "",
+  "latency_seconds": 67.78693270683289,
+  "charts_count": 0,
+  "model_name": "openai/gpt-oss-120b",
+  "status": "ERROR",
+  "error_message": "Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kag1874yffdsj2ymkr7tzam0` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5042, Requested 3084. Please try again in 945ms. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}"
+}

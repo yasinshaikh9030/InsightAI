@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import UploadPDF from '../components/UploadPDF';
-import { FileText, Database, HardDrive, RefreshCw, CheckCircle, HelpCircle } from 'lucide-react';
+import { FileText, Database, HardDrive, RefreshCw, CheckCircle, HelpCircle, ExternalLink, Cloud, Trash2 } from 'lucide-react';
 import axios from 'axios';
 
 function Documents() {
   const [pdfs, setPdfs] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [deletingFile, setDeletingFile] = useState(null);
 
   const fetchPdfs = async () => {
     setLoading(true);
@@ -27,14 +28,29 @@ function Documents() {
     fetchPdfs();
   };
 
+  const handleDelete = async (filename) => {
+    if (!window.confirm(`Delete "${filename}" from the vector store, Cloudinary, and local disk?`)) return;
+
+    setDeletingFile(filename);
+    try {
+      await axios.delete(`http://localhost:8000/api/pdf/${encodeURIComponent(filename)}`);
+      setPdfs(prev => prev.filter(p => p.filename !== filename));
+    } catch (err) {
+      console.error("Failed to delete PDF:", err);
+      alert(`Error deleting "${filename}": ${err?.response?.data?.detail || err.message}`);
+    } finally {
+      setDeletingFile(null);
+    }
+  };
+
   return (
     <div className="flex-1 overflow-y-auto bg-[#FCFCFC] p-8">
       <div className="max-w-4xl mx-auto flex flex-col gap-8">
-        
+
         {/* Header */}
         <div>
           <h2 className="text-xl font-bold text-dark m-0">Unstructured Document Indexing (RAG)</h2>
-          <p className="text-sm text-gray-400 mt-1">Upload reports, policies, or guidelines to extract text, create vector embeddings, and save to ChromaDB.</p>
+          <p className="text-sm text-gray-400 mt-1">Upload reports, policies, or guidelines to extract text, create vector embeddings in ChromaDB, and store original files in Cloudinary.</p>
         </div>
 
         {/* Upload Component */}
@@ -45,10 +61,10 @@ function Documents() {
           <div className="flex items-center justify-between border-b border-gray-50 pb-4 mb-6">
             <div className="flex items-center gap-2">
               <Database className="w-5 h-5 text-primary" />
-              <h3 className="text-sm font-bold text-dark">Vector Store Index (ChromaDB)</h3>
+              <h3 className="text-sm font-bold text-dark">Vector Store Index (ChromaDB &amp; Cloudinary)</h3>
             </div>
-            <button 
-              onClick={fetchPdfs} 
+            <button
+              onClick={fetchPdfs}
               className="text-gray-400 hover:text-primary transition-colors"
               title="Refresh vector list"
               disabled={loading}
@@ -66,7 +82,7 @@ function Documents() {
           ) : (
             <div className="flex flex-col gap-3">
               {pdfs.map((pdf, idx) => (
-                <div 
+                <div
                   key={idx}
                   className="flex items-center justify-between p-4 rounded-2xl bg-secondary/25 border border-gray-100 hover:bg-secondary/40 transition-colors"
                 >
@@ -84,13 +100,46 @@ function Documents() {
                         <span>
                           {pdf.stats?.chunk_count} vector chunks
                         </span>
+                        {pdf.url && (
+                          <span className="flex items-center gap-1 text-sky-600 font-semibold">
+                            <Cloud className="w-3.5 h-3.5" />
+                            Cloudinary
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
-                  
-                  <div className="flex items-center gap-1.5 bg-emerald-50 text-emerald-600 px-3 py-1 rounded-xl text-[10px] font-bold border border-emerald-100 shrink-0">
-                    <CheckCircle className="w-3.5 h-3.5 fill-emerald-50" />
-                    Indexed
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    {pdf.url && (
+                      <a
+                        href={pdf.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1 bg-sky-50 hover:bg-sky-100 text-sky-700 px-3 py-1 rounded-xl text-[10px] font-bold border border-sky-200 transition-colors"
+                        title="Open file in Cloudinary"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                        View
+                      </a>
+                    )}
+                    <div className="flex items-center gap-1.5 bg-emerald-50 text-emerald-600 px-3 py-1 rounded-xl text-[10px] font-bold border border-emerald-100">
+                      <CheckCircle className="w-3.5 h-3.5 fill-emerald-50" />
+                      Indexed
+                    </div>
+                    <button
+                      onClick={() => handleDelete(pdf.filename)}
+                      disabled={deletingFile === pdf.filename}
+                      className="flex items-center gap-1 bg-red-50 hover:bg-red-100 text-red-500 px-3 py-1 rounded-xl text-[10px] font-bold border border-red-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      title="Delete this document"
+                    >
+                      {deletingFile === pdf.filename ? (
+                        <RefreshCw className="w-3 h-3 animate-spin" />
+                      ) : (
+                        <Trash2 className="w-3 h-3" />
+                      )}
+                      {deletingFile === pdf.filename ? 'Deleting…' : 'Delete'}
+                    </button>
                   </div>
                 </div>
               ))}
@@ -106,8 +155,8 @@ function Documents() {
           <div>
             <h4 className="text-sm font-bold text-dark">Semantic Retrieval inside Chat</h4>
             <p className="text-xs text-gray-600 leading-relaxed mt-1">
-              Once documents are listed above as **Indexed**, you can query them directly in the chat workspace. 
-              The agent will dynamically determine that you are asking about document context, trigger the `PDFSearchTool` to fetch the relevant text sections, and summarize the final answers using Google Gemini.
+              Once documents are listed above as <strong>Indexed</strong>, you can query them directly in the chat workspace.
+              The agent will dynamically fetch the relevant text sections from ChromaDB and provide accurate insights.
             </p>
           </div>
         </div>

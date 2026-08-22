@@ -37,6 +37,21 @@ DATABASE_URL = f"sqlite:///{SQLITE_DB_PATH}"
 # API Keys
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
+# Chroma Vector DB Configuration
+CHROMA_API_KEY = os.getenv("CHROMA_API_KEY")
+CHROMA_TENANT = os.getenv("CHROMA_TENANT")
+CHROMA_DATABASE = os.getenv("CHROMA_DATABASE", "default_database")
+CHROMA_CLOUD_HOST = os.getenv("CHROMA_CLOUD_HOST", "api.trychroma.com")
+CHROMA_HOST = os.getenv("CHROMA_HOST")
+CHROMA_PORT = int(os.getenv("CHROMA_PORT")) if os.getenv("CHROMA_PORT") else None
+CHROMA_SSL = os.getenv("CHROMA_SSL", "false").lower() in ("true", "1", "yes")
+
+# Cloudinary Configuration
+CLOUDINARY_CLOUD_NAME = os.getenv("CLOUDINARY_CLOUD_NAME")
+CLOUDINARY_API_KEY = os.getenv("CLOUDINARY_API_KEY")
+CLOUDINARY_API_SECRET = os.getenv("CLOUDINARY_API_SECRET")
+CLOUDINARY_URL = os.getenv("CLOUDINARY_URL")
+
 # Models Configuration
-LLM_MODEL = "llama-3.3-70b-versatile"
-EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+LLM_MODEL = os.getenv("LLM_MODEL", "openai/gpt-oss-20b")
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")

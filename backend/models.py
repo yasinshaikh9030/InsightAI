@@ -33,3 +33,4 @@ class TableProfile(BaseModel):
     row_count: int
     column_count: int
     columns: List[ColumnProfile]
+    file_url: Optional[str] = None

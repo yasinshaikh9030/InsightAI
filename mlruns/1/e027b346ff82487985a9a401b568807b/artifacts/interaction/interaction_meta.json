@@ -1,0 +1,10 @@
+{
+  "session_id": "2c77b021-272b-49ba-8cfc-ba5a12013718",
+  "query": "Show monthly sales performance of the last category.",
+  "response": "",
+  "latency_seconds": 0.42641210556030273,
+  "charts_count": 0,
+  "model_name": "llama-3.3-70b-versatile",
+  "status": "ERROR",
+  "error_message": "Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}"
+}

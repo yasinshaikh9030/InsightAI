@@ -1,0 +1,10 @@
+{
+  "session_id": "sess_raiyan_verified",
+  "query": "what is raiyan tech stack?",
+  "response": "### Summary  \nRaiyan Chandle\u2019s tech stack is a modern, full\u2011stack, AI\u2011centric blend that spans front\u2011end, back\u2011end, databases, machine learning, and DevOps tools.  \n\n### Key Metrics  \n| Category | Technologies |\n|----------|--------------|\n| **Languages** | C++, Python, JavaScript (ES6+) |\n| **Front\u2011end** | React.js, Tailwind CSS, HTML5, CSS3 |\n| **Back\u2011end** | Node.js, Express.js, FastAPI, Flask, JWT, OAuth |\n| **Databases** | MongoDB, PostgreSQL, SQL, Prisma |\n| **ML / AI** | TensorFlow, Keras, scikit\u2011learn, NumPy, Pandas, LangChain, Gemini API, Transformers |\n| **DevOps / Tools** | Git, GitHub, Docker, n8n, Antigravity |\n| **Other** | JWT/OAuth, FastAPI, Pydantic, ChromaDB (vector store) |\n\n### Insights  \n1. **Full\u2011stack versatility** \u2013 The stack covers both JavaScript/Node and Python ecosystems, enabling rapid prototyping and production\u2011grade services.  \n2. **AI\u2011first orientation** \u2013 Integration of LangChain, Gemini, and transformer models indicates a focus on generative AI and semantic search.  \n3. **Modern tooling** \u2013 Use of Docker, GitHub, and n8n suggests automated CI/CD pipelines and workflow orchestration.  \n\n### Recommendation  \n- **Leverage the AI stack**: Deploy LangChain + Gemini for conversational interfaces or resume\u2011matching features in new products.  \n- **Standardize on a single back\u2011end**: Consolidate Node/Express and FastAPI services to reduce maintenance overhead.  \n- **Containerize all services**: Expand Docker usage to all micro\u2011services for consistent deployment across environments.  \n\n---",
+  "latency_seconds": 32.09860873222351,
+  "charts_count": 0,
+  "model_name": "openai/gpt-oss-20b",
+  "status": "SUCCESS",
+  "error_message": null
+}

@@ -1,0 +1,10 @@
+{
+  "session_id": "5eb21c03-231b-4a0a-b087-798c8fabc040",
+  "query": "tell me raiyan tech stack",
+  "response": "",
+  "latency_seconds": 0.8608193397521973,
+  "charts_count": 0,
+  "model_name": "llama-3.3-70b-versatile",
+  "status": "ERROR",
+  "error_message": "Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}"
+}

@@ -1,0 +1,25 @@
+### Summary  
+Raiyan Chandle’s tech stack is a modern, full‑stack, AI‑centric blend that spans front‑end, back‑end, databases, machine learning, and DevOps tools.  
+
+### Key Metrics  
+| Category | Technologies |
+|----------|--------------|
+| **Languages** | C++, Python, JavaScript (ES6+) |
+| **Front‑end** | React.js, Tailwind CSS, HTML5, CSS3 |
+| **Back‑end** | Node.js, Express.js, FastAPI, Flask, JWT, OAuth |
+| **Databases** | MongoDB, PostgreSQL, SQL, Prisma |
+| **ML / AI** | TensorFlow, Keras, scikit‑learn, NumPy, Pandas, LangChain, Gemini API, Transformers |
+| **DevOps / Tools** | Git, GitHub, Docker, n8n, Antigravity |
+| **Other** | JWT/OAuth, FastAPI, Pydantic, ChromaDB (vector store) |
+
+### Insights  
+1. **Full‑stack versatility** – The stack covers both JavaScript/Node and Python ecosystems, enabling rapid prototyping and production‑grade services.  
+2. **AI‑first orientation** – Integration of LangChain, Gemini, and transformer models indicates a focus on generative AI and semantic search.  
+3. **Modern tooling** – Use of Docker, GitHub, and n8n suggests automated CI/CD pipelines and workflow orchestration.  
+
+### Recommendation  
+- **Leverage the AI stack**: Deploy LangChain + Gemini for conversational interfaces or resume‑matching features in new products.  
+- **Standardize on a single back‑end**: Consolidate Node/Express and FastAPI services to reduce maintenance overhead.  
+- **Containerize all services**: Expand Docker usage to all micro‑services for consistent deployment across environments.  
+
+---

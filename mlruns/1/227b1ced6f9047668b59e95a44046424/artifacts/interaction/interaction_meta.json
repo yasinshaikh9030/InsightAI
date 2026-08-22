@@ -1,0 +1,10 @@
+{
+  "session_id": "sess_raiyan_query",
+  "query": "what is raiyan tech stack?",
+  "response": "I\u2019m sorry, but I don\u2019t have any information on \u201cRaiyan\u201d or its technology stack in the available database or uploaded documents.",
+  "latency_seconds": 4.263862371444702,
+  "charts_count": 0,
+  "model_name": "openai/gpt-oss-20b",
+  "status": "SUCCESS",
+  "error_message": null
+}

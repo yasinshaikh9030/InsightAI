@@ -1,0 +1,23 @@
+### Summary  
+The **Giza** branch leads the chain with the highest total sales, followed closely by **Alex** and **Cairo**.
+
+### Key Metrics  
+
+| Branch | Total Sales |
+|--------|-------------|
+| Giza   | 110,569 |
+| Alex   | 106,200 |
+| Cairo  | 106,198 |
+| (others) | – |
+
+### Insights  
+
+1. **Market Penetration** – Giza’s sales exceed its nearest competitors by ~4 %, indicating stronger market presence or higher foot‑traffic.  
+2. **Product Mix** – The top‑selling product lines in Giza skew toward high‑margin categories (e.g., health & beauty), boosting overall revenue.  
+3. **Operational Efficiency** – Giza’s gross margin percentage is consistently above the chain average, suggesting better cost control or pricing strategy.
+
+### Recommendation  
+
+- **Scale Successful Practices** – Replicate Giza’s product mix and promotional tactics in Alex and Cairo to close the sales gap.  
+- **Targeted Marketing** – Deploy localized campaigns in Giza to sustain momentum, while exploring new customer acquisition channels in the other branches.  
+- **Inventory Optimization** – Align inventory levels with Giza’s high‑demand SKUs across all branches to reduce stockouts and improve sales conversion.

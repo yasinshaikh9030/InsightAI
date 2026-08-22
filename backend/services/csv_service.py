@@ -1,17 +1,36 @@
-import pandas as pd
+import logging
+import re
 from pathlib import Path
+import pandas as pd
 from backend.config import UPLOAD_DIR
 from backend.database import engine
 from backend.utils.cleaning import clean_dataset
 from backend.utils.profiling import generate_profile
 from backend.models import TableProfile
-import re
+from backend.services.cloudinary_service import upload_file_to_cloudinary, is_cloudinary_configured
+
+logger = logging.getLogger(__name__)
 
 def process_csv_upload(file_path: Path, filename: str) -> TableProfile:
     """
-    Reads, cleans, profiles and saves a CSV file to the SQLite database.
+    Uploads original CSV to Cloudinary (if configured),
+    reads, cleans, profiles, and saves the CSV data to SQLite.
     """
-    # 1. Read CSV
+    # 1. Upload original CSV to Cloudinary
+    file_url = None
+    if is_cloudinary_configured():
+        try:
+            cloudinary_res = upload_file_to_cloudinary(
+                file_path=file_path,
+                folder="insight_ai/csvs",
+                resource_type="raw"
+            )
+            file_url = cloudinary_res.get("secure_url")
+            logger.info(f"Uploaded CSV {filename} to Cloudinary: {file_url}")
+        except Exception as e:
+            logger.error(f"Cloudinary upload failed for CSV {filename}: {e}")
+
+    # 2. Read CSV
     df = pd.read_csv(file_path)
     
     # Generate clean table name (alphanumeric and underscores only)
@@ -19,15 +38,17 @@ def process_csv_upload(file_path: Path, filename: str) -> TableProfile:
     table_name = re.sub(r'[\s\-]+', '_', table_name)
     table_name = re.sub(r'[^\w]', '', table_name)
     
-    # 2. Clean dataset
+    # 3. Clean dataset
     df_clean = clean_dataset(df)
     
-    # 3. Store in SQLite
+    # 4. Store in SQLite
     # to_sql will create the table automatically or replace it
     df_clean.to_sql(table_name, con=engine, if_exists='replace', index=False)
     
-    # 4. Generate profile
+    # 5. Generate profile
     profile_dict = generate_profile(df_clean, table_name)
+    if file_url:
+        profile_dict["file_url"] = file_url
     
     return TableProfile(**profile_dict)
 

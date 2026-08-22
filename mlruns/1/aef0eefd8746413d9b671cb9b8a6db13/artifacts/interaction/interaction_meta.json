@@ -1,0 +1,10 @@
+{
+  "session_id": "d763f726-5072-49fb-abd9-3596a18f1220",
+  "query": "raiyan tech stack",
+  "response": "### Summary\nI don\u2019t have any information on \u201craiyan tech stack\u201d in the current database or uploaded documents.\n\n### Key Metrics\n- None available.\n\n### Insights\n- No data was found to analyze or provide insights.\n\n### Recommendation\nPlease provide additional context or upload relevant documents (e.g., a PDF containing the tech stack details) so I can retrieve and analyze the information for you.",
+  "latency_seconds": 1.6750497817993164,
+  "charts_count": 0,
+  "model_name": "openai/gpt-oss-20b",
+  "status": "SUCCESS",
+  "error_message": null
+}

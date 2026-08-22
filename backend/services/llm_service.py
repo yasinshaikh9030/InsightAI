@@ -1,7 +1,9 @@
+import os
 import time
-from langchain_classic.agents import AgentExecutor, create_react_agent
-# pyrefly: ignore [missing-import]
-from langchain_core.prompts import PromptTemplate
+import logging
+from langchain_classic.agents import AgentExecutor, create_tool_calling_agent
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 from langchain_groq import ChatGroq
 
 from backend.config import GROQ_API_KEY, LLM_MODEL
@@ -16,21 +18,32 @@ from backend.services.mlflow_service import log_llm_interaction
 from backend.utils.history import save_chat_message, load_chat_history
 from backend.models import ChatResponse, ChartData
 
+logger = logging.getLogger(__name__)
+
 def get_llm() -> ChatGroq:
     """
     Initializes and returns the ChatGroq model.
     """
-    if not GROQ_API_KEY:
+    from pathlib import Path
+    from dotenv import load_dotenv
+    base_dir = Path(__file__).resolve().parent.parent
+    dotenv_path = base_dir / ".env"
+    if dotenv_path.exists():
+        load_dotenv(dotenv_path, override=True)
+
+    api_key = os.getenv("GROQ_API_KEY") or GROQ_API_KEY
+    model = os.getenv("LLM_MODEL") or LLM_MODEL or "openai/gpt-oss-20b"
+    if not api_key:
         raise ValueError("GROQ_API_KEY is not set. Please add it to your backend/.env file.")
     return ChatGroq(
-        model=LLM_MODEL,
-        api_key=GROQ_API_KEY,
+        model=model,
+        api_key=api_key,
         temperature=0.0
     )
 
 def run_analytics_agent(query: str, session_id: str) -> ChatResponse:
     """
-    Runs the ReAct Agent on the user's natural language query and logs usage to MLflow.
+    Runs the Tool Calling Agent on the user's natural language query and logs usage to MLflow.
     """
     start_time = time.time()
     
@@ -84,40 +97,28 @@ def run_analytics_agent(query: str, session_id: str) -> ChatResponse:
         ]
         
         # 2. Build Prompt Template
+        from backend.services.pdf_service import get_processed_pdfs
         schemas = get_all_tables_schemas()
+        pdfs = get_processed_pdfs()
+        if pdfs:
+            pdf_list_str = "\n".join([f"- {p.get('filename', 'Unnamed')} ({p.get('stats', {}).get('chunk_count', 0)} chunks)" for p in pdfs])
+        else:
+            pdf_list_str = "No PDF documents uploaded yet."
+
+        system_instruction = SYSTEM_PROMPT.format(
+            database_schemas=schemas,
+            uploaded_pdfs=pdf_list_str
+        )
         
-        # Standard ReAct prompt format
-        template = SYSTEM_PROMPT + """
-
-You have access to the following tools:
-
-{tools}
-
-To use a tool, please use the following format:
-
-Thought: Do I need to use a tool? Yes
-Action: the action to take, should be one of [{tool_names}]
-Action Input: the input to the action
-Observation: the result of the action
-... (this Thought/Action/Action Input/Observation can repeat N times)
-
-If you have completed your answer, or do not need to use any tool, you MUST use the following format:
-
-Thought: Do I need to use a tool? No
-Final Answer: [your final answer here, strictly structured in the format of Summary, Key Metrics, Insights, Recommendation]
-
-CRITICAL: Every final reply to the user MUST start with 'Final Answer:'. If you do not prefix your final reply with 'Final Answer:', the parser will fail.
-
-Let's begin!
-
-Question: {input}
-Thought: {agent_scratchpad}"""
-
-        prompt = PromptTemplate.from_template(template)
-        prompt = prompt.partial(database_schemas=schemas)
+        prompt = ChatPromptTemplate.from_messages([
+            SystemMessage(content=system_instruction),
+            MessagesPlaceholder("chat_history", optional=True),
+            ("human", "{input}"),
+            MessagesPlaceholder("agent_scratchpad")
+        ])
         
-        # 3. Create and execute ReAct Agent
-        agent = create_react_agent(llm, tools, prompt)
+        # 3. Create and execute Tool Calling Agent
+        agent = create_tool_calling_agent(llm, tools, prompt)
         agent_executor = AgentExecutor(
             agent=agent,
             tools=tools,
@@ -126,20 +127,21 @@ Thought: {agent_scratchpad}"""
             max_iterations=10
         )
         
-        # Inject chat history context into input if available
+        # Inject chat history
         chat_history = load_chat_history(session_id)
-        history_context = ""
+        history_messages = []
         if chat_history:
-            history_context = "Previous Conversation History:\n"
-            for m in chat_history[-5:]: # last 5 messages for context
-                role_str = "User" if m["role"] == "user" else "Assistant"
-                history_context += f"{role_str}: {m['content']}\n"
-            history_context += "\nNew Question: "
-            
-        full_input = f"{history_context}{query}"
+            for m in chat_history[-6:]:
+                if m.get("role") == "user":
+                    history_messages.append(HumanMessage(content=m.get("content", "")))
+                else:
+                    history_messages.append(AIMessage(content=m.get("content", "")))
         
         # Execute agent
-        result = agent_executor.invoke({"input": full_input})
+        result = agent_executor.invoke({
+            "input": query,
+            "chat_history": history_messages
+        })
         output_text = result.get("output", "I apologize, but I could not formulate a response.")
         
         # 4. Extract Recharts configuration JSON from text (if any) and clean the text
@@ -160,7 +162,7 @@ Thought: {agent_scratchpad}"""
                     )
                 )
             except Exception as e:
-                print(f"Error casting chart to model: {e}")
+                logger.error(f"Error casting chart to model: {e}")
                 
         # 5. Save user message and clean assistant message to history
         save_chat_message(session_id, "user", query)
@@ -184,6 +186,7 @@ Thought: {agent_scratchpad}"""
         )
     except Exception as e:
         execution_time = time.time() - start_time
+        logger.error(f"Agent execution failed: {e}")
         log_llm_interaction(
             query=query,
             session_id=session_id,
@@ -195,4 +198,3 @@ Thought: {agent_scratchpad}"""
             error_message=str(e)
         )
         raise e
-
