@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import UploadCSV from '../components/UploadCSV';
 import { Database, FileSpreadsheet, RefreshCw, BarChart2, Layers, Trash2 } from 'lucide-react';
 import axios from 'axios';
+import { API_BASE_URL } from '../api/config';
 
 function Analytics() {
   const [tables, setTables] = useState([]);
@@ -12,7 +13,7 @@ function Analytics() {
 
   const fetchTables = async () => {
     try {
-      const response = await axios.get("http://localhost:8000/api/csv/tables");
+      const response = await axios.get(`${API_BASE_URL}/api/csv/tables`);
       setTables(response.data);
       if (response.data.length > 0 && !selectedTable) {
         // Default to first table
@@ -32,7 +33,7 @@ function Analytics() {
     setLoading(true);
     setError(null);
     try {
-      const response = await axios.get(`http://localhost:8000/api/csv/tables/${tableName}`);
+      const response = await axios.get(`${API_BASE_URL}/api/csv/tables/${tableName}`);
       setTableProfile(response.data);
     } catch (err) {
       setError(`Failed to retrieve profile for table ${tableName}.`);
@@ -48,7 +49,7 @@ function Analytics() {
     }
     try {
       setLoading(true);
-      await axios.delete(`http://localhost:8000/api/csv/tables/${tableName}`);
+      await axios.delete(`${API_BASE_URL}/api/csv/tables/${tableName}`);
       const updatedTables = tables.filter(t => t !== tableName);
       setTables(updatedTables);
       if (updatedTables.length > 0) {

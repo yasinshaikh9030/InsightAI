@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { BrainCircuit, Cpu, Database, CheckCircle, XCircle } from 'lucide-react';
 import axios from 'axios';
+import { API_BASE_URL } from '../api/config';
 
 function Navbar() {
   const [apiStatus, setApiStatus] = useState('checking');
@@ -8,7 +9,7 @@ function Navbar() {
   useEffect(() => {
     const checkHealth = async () => {
       try {
-        const response = await axios.get('http://localhost:8000/api/health');
+        const response = await axios.get(`${API_BASE_URL}/api/health`);
         if (response.data && response.data.status === 'healthy') {
           setApiStatus('online');
         } else {
