@@ -1,8 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routes.csv_routes import router as csv_router
-from routes.pdf_routes import router as pdf_router
-from routes.chat_routes import router as chat_router
+from backend.routes.csv_routes import router as csv_router
+from backend.routes.pdf_routes import router as pdf_router
+from backend.routes.chat_routes import router as chat_router
 
 app = FastAPI(
     title="InsightAI API",
