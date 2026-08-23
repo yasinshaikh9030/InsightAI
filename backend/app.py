@@ -32,6 +32,17 @@ async def health_check():
         "version": "1.0.0"
     }
 
+
+@app.get("/", tags=["Service"])
+async def service_home():
+    """Simple landing response for the public API domain."""
+    return {
+        "service": "InsightAI API",
+        "status": "online",
+        "health": "/api/health",
+        "documentation": "/docs"
+    }
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("backend.app:app", host="0.0.0.0", port=8000, reload=True)
