@@ -2,7 +2,8 @@ fastapi==0.136.1
 uvicorn==0.46.0
 python-multipart==0.0.28
 pydantic==2.13.4
-pandas==3.0.3
+# MLflow 3.x requires pandas <3. The API only uses stable pandas 2.x features.
+pandas==2.2.3
 sqlalchemy==2.0.51
 langchain==1.3.14
 langchain-core==1.4.9
