@@ -13,16 +13,24 @@ else:
 
 
 # Directory settings
-UPLOAD_DIR = BASE_DIR / "uploads"
-DATABASE_DIR = BASE_DIR / "database"
-CHROMA_DB_DIR = BASE_DIR / "chroma_db"
-MLFLOW_DIR = BASE_DIR.parent / "mlflow"
+APP_DATA_DIR = Path(os.getenv("APP_DATA_DIR", str(BASE_DIR))).expanduser()
+UPLOAD_DIR = APP_DATA_DIR / "uploads"
+DATABASE_DIR = APP_DATA_DIR / "database"
+CHROMA_DB_DIR = APP_DATA_DIR / "chroma_db"
+_default_mlflow_dir = (
+    APP_DATA_DIR / "mlflow" if os.getenv("APP_DATA_DIR") else BASE_DIR.parent / "mlflow"
+)
+MLFLOW_DIR = Path(os.getenv("MLFLOW_DIR", str(_default_mlflow_dir))).expanduser()
+MLFLOW_ARTIFACT_ROOT = Path(
+    os.getenv("MLFLOW_ARTIFACT_ROOT", str(MLFLOW_DIR / "artifacts"))
+).expanduser()
 
 # Ensure directories exist
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 DATABASE_DIR.mkdir(parents=True, exist_ok=True)
 CHROMA_DB_DIR.mkdir(parents=True, exist_ok=True)
 MLFLOW_DIR.mkdir(parents=True, exist_ok=True)
+MLFLOW_ARTIFACT_ROOT.mkdir(parents=True, exist_ok=True)
 
 # MLflow tracking configuration
 MLFLOW_DB_PATH = MLFLOW_DIR / "mlflow.db"

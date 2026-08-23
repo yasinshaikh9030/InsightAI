@@ -33,7 +33,7 @@ COPY backend /app/backend
 
 # Local directories are intentionally empty at image build time. In production,
 # use the configured managed PostgreSQL, Chroma Cloud, and Cloudinary services.
-RUN mkdir -p /app/backend/uploads /app/backend/database /app/backend/chroma_db /app/mlflow
+RUN mkdir -p /app/backend/uploads /app/backend/database /app/backend/chroma_db /app/mlflow/artifacts
 
 # Railway supplies PORT at runtime.
 EXPOSE 8000

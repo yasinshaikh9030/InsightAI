@@ -13,25 +13,37 @@ except ImportError as exc:
 else:
     _mlflow_import_error = None
 
-from backend.config import MLFLOW_TRACKING_URI, MLFLOW_EXPERIMENT_NAME, LLM_MODEL
+from backend.config import (
+    MLFLOW_ARTIFACT_ROOT,
+    MLFLOW_EXPERIMENT_NAME,
+    MLFLOW_TRACKING_URI,
+    LLM_MODEL,
+)
 
 _mlflow_initialized = False
+_mlflow_enabled = False
 
-def init_mlflow() -> None:
+def init_mlflow() -> bool:
     """
     Initializes MLflow tracking URI and experiment context.
     """
-    global _mlflow_initialized
+    global _mlflow_enabled, _mlflow_initialized
     if _mlflow_initialized:
-        return
+        return _mlflow_enabled
 
     if mlflow is None:
         _mlflow_initialized = True
         print(f"[MLflow] Disabled because it could not be imported: {_mlflow_import_error}")
-        return
+        return False
 
     try:
         mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
+        client = mlflow.tracking.MlflowClient()
+        if client.get_experiment_by_name(MLFLOW_EXPERIMENT_NAME) is None:
+            client.create_experiment(
+                MLFLOW_EXPERIMENT_NAME,
+                artifact_location=MLFLOW_ARTIFACT_ROOT.resolve().as_uri(),
+            )
         mlflow.set_experiment(MLFLOW_EXPERIMENT_NAME)
         
         # Enable LangChain autologging if supported
@@ -40,10 +52,14 @@ def init_mlflow() -> None:
         except Exception as ae:
             print(f"[MLflow] LangChain autolog notice: {ae}")
 
+        _mlflow_enabled = True
         _mlflow_initialized = True
         print(f"[MLflow] Initialized tracking URI: {MLFLOW_TRACKING_URI} | Experiment: {MLFLOW_EXPERIMENT_NAME}")
     except Exception as e:
+        _mlflow_initialized = True
         print(f"[MLflow] Error initializing MLflow: {e}")
+
+    return _mlflow_enabled
 
 
 def log_llm_interaction(
@@ -60,7 +76,8 @@ def log_llm_interaction(
     Logs an LLM user query, agent response, latency metrics, and artifacts to MLflow.
     """
     try:
-        init_mlflow()
+        if not init_mlflow():
+            return
 
         with mlflow.start_run(run_name=f"chat_{session_id[:8]}"):
             # 1. Log Parameters
@@ -111,3 +128,51 @@ def log_llm_interaction(
 
     except Exception as e:
         print(f"[MLflow] Failed to log interaction: {e}")
+
+
+def get_recent_interactions(limit: int = 25) -> List[Dict[str, Any]]:
+    """Returns recent tracked interactions, including saved query/response artifacts."""
+    if not init_mlflow() or mlflow is None:
+        raise RuntimeError("MLflow tracking is unavailable. Check the server logs and tracking configuration.")
+
+    client = mlflow.tracking.MlflowClient()
+    experiment = client.get_experiment_by_name(MLFLOW_EXPERIMENT_NAME)
+    if experiment is None:
+        return []
+
+    runs = client.search_runs(
+        experiment_ids=[experiment.experiment_id],
+        order_by=["attributes.start_time DESC"],
+        max_results=limit,
+    )
+    interactions = []
+    for run in runs:
+        interaction: Dict[str, Any] = {
+            "run_id": run.info.run_id,
+            "status": run.info.status,
+            "started_at": run.info.start_time,
+            "metrics": dict(run.data.metrics),
+            "params": dict(run.data.params),
+            "tags": {
+                key: value
+                for key, value in run.data.tags.items()
+                if key in {"service", "agent_type", "user_query_preview", "error_message"}
+            },
+        }
+        try:
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                metadata_path = client.download_artifacts(
+                    run.info.run_id,
+                    "interaction/interaction_meta.json",
+                    dst_path=tmp_dir,
+                )
+                with open(metadata_path, "r", encoding="utf-8") as metadata_file:
+                    interaction["analysis"] = json.load(metadata_file)
+        except Exception as artifact_error:
+            interaction["analysis"] = {
+                "message": "Interaction artifact is unavailable.",
+                "error": str(artifact_error),
+            }
+        interactions.append(interaction)
+
+    return interactions

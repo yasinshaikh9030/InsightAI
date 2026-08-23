@@ -1,8 +1,11 @@
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.routes.csv_routes import router as csv_router
 from backend.routes.pdf_routes import router as pdf_router
 from backend.routes.chat_routes import router as chat_router
+from backend.routes.mlflow_routes import router as mlflow_router
 
 app = FastAPI(
     title="InsightAI API",
@@ -10,11 +13,20 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Set up CORS middleware
+# Comma-separated origins are supplied through Railway's CORS_ORIGINS variable.
+# The frontend does not use cookie authentication, so credentials are disabled.
+cors_origins = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv(
+        "CORS_ORIGINS", "http://localhost:5173,http://localhost:3000"
+    ).split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # In development, allow all origins. Can be restricted to client URL in prod.
-    allow_credentials=True,
+    allow_origins=cors_origins,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -23,6 +35,7 @@ app.add_middleware(
 app.include_router(csv_router)
 app.include_router(pdf_router)
 app.include_router(chat_router)
+app.include_router(mlflow_router)
 
 @app.get("/api/health")
 async def health_check():
