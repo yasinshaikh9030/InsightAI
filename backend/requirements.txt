@@ -18,6 +18,8 @@ python-dotenv==1.2.2
 matplotlib==3.11.0
 tabulate==0.10.0
 sentence-transformers==5.6.0
-mlflow
+# Pin MLflow so Docker cannot retain an older generated protobuf module that
+# imports the removed google.protobuf.service API.
+mlflow==3.15.1
 cloudinary>=1.41.0
 psycopg2-binary>=2.9.9

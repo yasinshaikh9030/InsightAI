@@ -3,7 +3,15 @@ import time
 import json
 import tempfile
 from typing import Optional, Dict, Any, List
-import mlflow
+try:
+    import mlflow
+except ImportError as exc:
+    # Tracking must never prevent the API from starting. This also keeps the
+    # service available if an optional MLflow dependency is temporarily broken.
+    mlflow = None
+    _mlflow_import_error = exc
+else:
+    _mlflow_import_error = None
 
 from backend.config import MLFLOW_TRACKING_URI, MLFLOW_EXPERIMENT_NAME, LLM_MODEL
 
@@ -15,6 +23,11 @@ def init_mlflow() -> None:
     """
     global _mlflow_initialized
     if _mlflow_initialized:
+        return
+
+    if mlflow is None:
+        _mlflow_initialized = True
+        print(f"[MLflow] Disabled because it could not be imported: {_mlflow_import_error}")
         return
 
     try:
