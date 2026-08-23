@@ -1,0 +1,33 @@
+# Never send credentials, Git metadata, or local runtime data in the Docker build context.
+.git/
+.env
+.env.*
+backend/.env
+backend/.env.*
+
+# Python environments and caches
+venv/
+.venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+
+# Local application state; production uses managed cloud services instead.
+backend/uploads/
+backend/database/
+backend/chroma_db/
+mlflow/
+mlruns/
+*.db
+
+# Frontend dependencies and generated files are not part of the backend image.
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

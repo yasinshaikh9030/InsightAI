@@ -1,5 +1,6 @@
 # ==============================================================================
-# InsightAI Backend Dockerfile (Optimized for Render & Containerized Deployments)
+# InsightAI Backend Dockerfile
+# Build from the repository root: docker build -f backend/Dockerfile .
 # ==============================================================================
 FROM python:3.11-slim AS base
 
@@ -11,10 +12,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Install minimal OS dependencies required for psycopg2 and healthchecks
+# `psycopg2-binary` ships the PostgreSQL client libraries, so curl is the only
+# system package needed for the container healthcheck.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc \
-    libpq-dev \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
@@ -30,17 +30,17 @@ RUN pip install --no-cache-dir --upgrade pip && \
 # Application Source Layer
 # ------------------------------------------------------------------------------
 COPY backend /app/backend
-COPY mlflow /app/mlflow
 
-# Create necessary runtime directories
+# Local directories are intentionally empty at image build time. In production,
+# use the configured managed PostgreSQL, Chroma Cloud, and Cloudinary services.
 RUN mkdir -p /app/backend/uploads /app/backend/database /app/backend/chroma_db /app/mlflow
 
-# Expose standard port (overridden dynamically by Render via $PORT)
+# Railway supplies PORT at runtime.
 EXPOSE 8000
 
 # Healthcheck for container orchestration platforms
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD curl -f http://localhost:${PORT:-8000}/api/health || exit 1
 
-# Start Uvicorn with dynamic $PORT support for Render
+# Start Uvicorn with dynamic PORT support.
 CMD ["sh", "-c", "uvicorn backend.app:app --host 0.0.0.0 --port ${PORT:-8000}"]
