@@ -1,22 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import UploadPDF from '../components/UploadPDF';
-import { FileText, Database, HardDrive, RefreshCw, CheckCircle, HelpCircle, ExternalLink, Cloud, Trash2 } from 'lucide-react';
+import { FileText, Database, HardDrive, RefreshCw, CheckCircle, HelpCircle, ExternalLink, Cloud, Trash2, Download } from 'lucide-react';
 import axios from 'axios';
 import { API_BASE_URL } from '../api/config';
 
 function Documents() {
   const [pdfs, setPdfs] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [deletingFile, setDeletingFile] = useState(null);
 
   const fetchPdfs = async () => {
     setLoading(true);
     try {
       const response = await axios.get(`${API_BASE_URL}/api/pdf/list`);
-      setPdfs(response.data || []);
+      setPdfs(response.data);
     } catch (err) {
       console.error("Failed to load PDF list:", err);
-      setPdfs([]);
     } finally {
       setLoading(false);
     }
@@ -75,17 +74,11 @@ function Documents() {
             </button>
           </div>
 
-          {loading ? (
-            <div className="flex flex-col items-center justify-center py-12 gap-3 bg-secondary/20 rounded-2xl border border-gray-100/50 animate-fade-in">
-              <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin"></div>
-              <p className="text-xs font-bold text-dark">Connecting to Vector Store &amp; Loading Documents...</p>
-              <p className="text-[11px] text-gray-400">Fetching indexed PDF files and Chroma embeddings. Please wait a moment.</p>
-            </div>
-          ) : pdfs.length === 0 ? (
+          {pdfs.length === 0 ? (
             <div className="text-center py-12 text-gray-400 text-sm bg-secondary/20 rounded-2xl border border-gray-100/50">
               <FileText className="w-8 h-8 text-gray-300 mx-auto mb-2" />
               <p className="font-semibold">No documents indexed yet</p>
-              <p className="text-xs text-gray-400 mt-0.5">Vector database is currently empty. Upload a PDF above to get started.</p>
+              <p className="text-xs text-gray-400 mt-0.5">Vector database is currently empty.</p>
             </div>
           ) : (
             <div className="flex flex-col gap-3">
@@ -101,13 +94,18 @@ function Documents() {
                     <div className="overflow-hidden">
                       <h4 className="text-xs font-bold text-dark truncate">{pdf.filename}</h4>
                       <div className="flex items-center gap-4 text-[10px] text-gray-400 mt-1 font-medium">
-                        <span className="flex items-center gap-1">
-                          <HardDrive className="w-3.5 h-3.5" />
-                          {(pdf.stats?.char_count / 1000).toFixed(1)}k chars
-                        </span>
-                        <span>
-                          {pdf.stats?.chunk_count} vector chunks
-                        </span>
+                        {pdf.stats?.char_count > 0 && (
+                          <span className="flex items-center gap-1">
+                            <HardDrive className="w-3.5 h-3.5" />
+                            {(pdf.stats.char_count / 1000).toFixed(1)}k chars
+                          </span>
+                        )}
+                        {pdf.stats?.chunk_count > 0 && (
+                          <span>{pdf.stats.chunk_count} chunks</span>
+                        )}
+                        {pdf.bytes > 0 && (
+                          <span>{(pdf.bytes / 1024).toFixed(0)} KB</span>
+                        )}
                         {pdf.url && (
                           <span className="flex items-center gap-1 text-sky-600 font-semibold">
                             <Cloud className="w-3.5 h-3.5" />
@@ -119,16 +117,30 @@ function Documents() {
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    {pdf.url && (
+                    {/* View — opens PDF inline in browser (Cloudinary image type) */}
+                    {pdf.view_url && (
                       <a
-                        href={pdf.url}
+                        href={pdf.view_url}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center gap-1 bg-sky-50 hover:bg-sky-100 text-sky-700 px-3 py-1 rounded-xl text-[10px] font-bold border border-sky-200 transition-colors"
-                        title="Open file in Cloudinary"
+                        title="View PDF in browser"
                       >
                         <ExternalLink className="w-3 h-3" />
                         View
+                      </a>
+                    )}
+                    {/* Download — fl_attachment forces browser download */}
+                    {(pdf.download_url || pdf.url) && (
+                      <a
+                        href={pdf.download_url || pdf.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1 bg-gray-50 hover:bg-gray-100 text-gray-600 px-3 py-1 rounded-xl text-[10px] font-bold border border-gray-200 transition-colors"
+                        title="Download original PDF"
+                      >
+                        <Download className="w-3 h-3" />
+                        Download
                       </a>
                     )}
                     <div className="flex items-center gap-1.5 bg-emerald-50 text-emerald-600 px-3 py-1 rounded-xl text-[10px] font-bold border border-emerald-100">

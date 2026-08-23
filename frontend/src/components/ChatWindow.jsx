@@ -128,15 +128,18 @@ function ChatWindow({ sessionId, onSessionCreated, refreshHistory, initialLoaded
     const reportSession = (sessionId && sessionId !== 'all') ? sessionId : (messages.length > 0 ? messages[0].session_id : null);
     if (!reportSession) return;
     try {
-      const response = await axios.get(`${API_BASE_URL}/api/chat/report/${reportSession}`);
-      const blob = new Blob([response.data], { type: 'text/markdown;charset=utf-8;' });
+      const response = await axios.get(`${API_BASE_URL}/api/chat/report/${reportSession}`, {
+        responseType: 'blob',
+      });
+      const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.setAttribute("href", url);
-      link.setAttribute("download", `InsightAI_Report_${reportSession.substring(0, 8)}.md`);
+      link.setAttribute("download", `InsightAI_Report_${reportSession.substring(0, 8)}.pdf`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      URL.revokeObjectURL(url);
     } catch (err) {
       setError("Failed to compile report. Ensure you have an active conversation.");
     }
@@ -163,7 +166,7 @@ function ChatWindow({ sessionId, onSessionCreated, refreshHistory, initialLoaded
             className="flex items-center gap-1.5 bg-white border border-gray-200 hover:border-primary/50 text-dark hover:text-primary font-bold text-xs px-3.5 py-1.8 rounded-xl shadow-sm hover:shadow transition-all duration-200"
           >
             <Download className="w-4 h-4" />
-            <span>Export Report</span>
+            <span>Export PDF</span>
           </button>
         )}
       </div>

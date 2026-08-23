@@ -1,8 +1,7 @@
 from fastapi import APIRouter, HTTPException, Response
-from fastapi.responses import PlainTextResponse
 from backend.models import ChatRequest, ChatResponse
 from backend.services.llm_service import run_analytics_agent
-from backend.services.report_service import generate_session_report
+from backend.services.report_service import generate_session_report_pdf
 from backend.utils.history import load_chat_history, delete_chat_history, list_chat_sessions, load_all_messages_combined
 import uuid
 
@@ -53,15 +52,19 @@ async def clear_session_history(session_id: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.get("/report/{session_id}", response_class=PlainTextResponse)
+@router.get("/report/{session_id}")
 async def download_session_report(session_id: str):
     try:
-        report = generate_session_report(session_id)
-        if not report:
+        report_pdf = generate_session_report_pdf(session_id)
+        if not report_pdf:
             raise HTTPException(status_code=404, detail="No history found for session.")
-        
-        # PlainTextResponse makes it easy for the frontend to receive and save as a file
-        return report
+
+        filename = f"InsightAI_Report_{session_id[:8]}.pdf"
+        return Response(
+            content=report_pdf,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
     except HTTPException:
         raise
     except Exception as e:

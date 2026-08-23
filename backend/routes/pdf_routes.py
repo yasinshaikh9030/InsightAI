@@ -1,32 +1,35 @@
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from backend.services.pdf_service import process_pdf_upload, get_processed_pdfs, delete_pdf
-from backend.config import UPLOAD_DIR
-import shutil
-from pathlib import Path
 
 router = APIRouter(prefix="/api/pdf", tags=["PDF RAG"])
 
 
 @router.post("/upload")
 async def upload_pdf_file(file: UploadFile = File(...)):
-    if not file.filename.endswith('.pdf'):
+    """
+    Accepts a PDF upload, processes it fully in-memory:
+    - No local disk write
+    - Uploads original bytes directly to Cloudinary
+    - Embeds text chunks into ChromaDB
+    """
+    if not file.filename.lower().endswith('.pdf'):
         raise HTTPException(status_code=400, detail="Only PDF files are allowed.")
 
-    temp_path = UPLOAD_DIR / file.filename
     try:
-        with open(temp_path, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
-
-        result = process_pdf_upload(temp_path, file.filename)
+        # Read file bytes into memory — no disk write at all
+        file_bytes = await file.read()
+        result = process_pdf_upload(file_bytes, file.filename)
         return result
     except Exception as e:
-        if temp_path.exists():
-            temp_path.unlink()
         raise HTTPException(status_code=500, detail=f"Failed to process PDF: {str(e)}")
 
 
 @router.get("/list")
 async def list_processed_pdfs():
+    """
+    Returns list of uploaded PDFs fetched directly from Cloudinary.
+    No local JSON file — cloud is the source of truth.
+    """
     try:
         return get_processed_pdfs()
     except Exception as e:
@@ -36,14 +39,14 @@ async def list_processed_pdfs():
 @router.delete("/{filename}")
 async def delete_pdf_file(filename: str):
     """
-    Deletes a PDF: removes chunks from Chroma, deletes from Cloudinary,
-    removes local file, and clears metadata entry.
+    Deletes a PDF: removes chunks from Chroma and deletes from Cloudinary.
+    No local file to remove.
     """
     try:
-        # Check it exists in metadata first
+        # Check it exists in Cloudinary first
         pdfs = get_processed_pdfs()
         if not any(p["filename"] == filename for p in pdfs):
-            raise HTTPException(status_code=404, detail=f"PDF '{filename}' not found in index.")
+            raise HTTPException(status_code=404, detail=f"PDF '{filename}' not found in Cloudinary index.")
 
         result = delete_pdf(filename)
         return result
