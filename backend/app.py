@@ -13,20 +13,16 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Comma-separated origins are supplied through Railway's CORS_ORIGINS variable.
-# The frontend does not use cookie authentication, so credentials are disabled.
-cors_origins = [
-    origin.strip().rstrip("/")
-    for origin in os.getenv(
-        "CORS_ORIGINS", "http://localhost:5173,http://localhost:3000"
-    ).split(",")
-    if origin.strip()
-]
-
+# Allow all origins for seamless local dev on any port and cloud deployments
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=cors_origins,
-    allow_credentials=False,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://insigh-ai.vercel.app",
+    ],
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -58,4 +54,5 @@ async def service_home():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("backend.app:app", host="0.0.0.0", port=8000, reload=True)
+    port = int(os.getenv("PORT", 8000))
+    uvicorn.run("backend.app:app", host="0.0.0.0", port=port, reload=True)

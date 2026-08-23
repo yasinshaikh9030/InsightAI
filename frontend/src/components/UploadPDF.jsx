@@ -102,10 +102,29 @@ function UploadPDF({ onUploadSuccess }) {
         </label>
 
         {uploading && (
-          <div className="absolute inset-0 bg-white/90 rounded-3xl flex flex-col items-center justify-center gap-3">
-            <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-            <p className="text-sm font-semibold text-dark">Extracting text & creating embeddings...</p>
-            <p className="text-xs text-gray-400 font-medium">Chunking text & indexing in ChromaDB</p>
+          <div className="absolute inset-0 bg-white/95 rounded-3xl flex flex-col items-center justify-center p-8 z-10 animate-fade-in">
+            <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4"></div>
+            <h4 className="text-base font-bold text-dark mb-1">Indexing PDF into Vector Store...</h4>
+            <p className="text-xs text-gray-500 mb-6 text-center max-w-xs">Please wait while the AI extracts text and calculates embeddings.</p>
+            
+            <div className="w-full max-w-xs bg-secondary/80 rounded-2xl p-4 border border-gray-100 flex flex-col gap-2.5 text-xs">
+              <div className="flex items-center gap-2 text-emerald-600 font-semibold">
+                <CheckCircle className="w-4 h-4 fill-emerald-100" />
+                <span>1. Uploading file to storage</span>
+              </div>
+              <div className="flex items-center gap-2 text-primary font-semibold animate-pulse">
+                <div className="w-4 h-4 rounded-full border-2 border-primary border-t-transparent animate-spin"></div>
+                <span>2. Extracting text &amp; chunking</span>
+              </div>
+              <div className="flex items-center gap-2 text-gray-400">
+                <div className="w-3.5 h-3.5 rounded-full border border-gray-300 ml-0.5"></div>
+                <span>3. Vectorizing with embeddings model</span>
+              </div>
+              <div className="flex items-center gap-2 text-gray-400">
+                <div className="w-3.5 h-3.5 rounded-full border border-gray-300 ml-0.5"></div>
+                <span>4. Indexing in ChromaDB</span>
+              </div>
+            </div>
           </div>
         )}
       </div>

@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { BrainCircuit, Cpu, Database, CheckCircle, XCircle } from 'lucide-react';
+import { NavLink, Link } from 'react-router-dom';
+import { BrainCircuit, Cpu, Database, CheckCircle, XCircle, Activity, ExternalLink } from 'lucide-react';
 import axios from 'axios';
 import { API_BASE_URL } from '../api/config';
+import logoImg from '../assets/insighAI logo.png';
 
 function Navbar() {
   const [apiStatus, setApiStatus] = useState('checking');
@@ -26,54 +28,71 @@ function Navbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-gray-100 bg-white/80 backdrop-blur-md px-6 py-4 flex items-center justify-between">
+    <header className="sticky top-0 z-40 w-full border-b border-gray-100 bg-white/90 backdrop-blur-md px-6 py-3.5 flex items-center justify-between">
       {/* Brand */}
-      <div className="flex items-center gap-3">
-        <div className="bg-primary p-2 rounded-xl text-white shadow-md shadow-primary/20">
-          <BrainCircuit className="w-6 h-6 animate-pulse" />
+      <Link to="/" className="flex items-center gap-3 group">
+        <div className="w-10 h-10 rounded-2xl bg-white border border-gray-100 p-1 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform overflow-hidden">
+          <img src={logoImg} alt="InsightAI Logo" className="w-full h-full object-contain" />
         </div>
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-dark flex items-center gap-1.5 leading-none m-0">
+          <h1 className="text-xl font-bold tracking-tight text-dark flex items-center gap-1 leading-none m-0">
             Insight<span className="text-primary">AI</span>
           </h1>
-          <p className="text-xs text-gray-400 mt-1">AI-Powered Business Intelligence Assistant</p>
+          <p className="text-[11px] text-gray-400 mt-1">Intelligent Business Analytics &amp; Document AI</p>
         </div>
-      </div>
+      </Link>
 
-      {/* System Status Indicators */}
-      <div className="flex items-center gap-5 text-sm font-medium">
-        <div className="flex items-center gap-2 text-gray-500 bg-secondary/80 px-3 py-1.5 rounded-full border border-gray-100">
-          <Database className="w-4 h-4 text-primary" />
+      {/* System Status & Navigation Indicators */}
+      <div className="flex items-center gap-4 text-xs font-medium">
+        
+        {/* MLflow & API Usage Quick Link */}
+        <NavLink
+          to="/usage"
+          className={({ isActive }) =>
+            `flex items-center gap-2 px-3.5 py-1.5 rounded-full border transition-all ${
+              isActive
+                ? 'bg-primary/10 border-primary/30 text-primary font-bold shadow-sm'
+                : 'bg-secondary/60 hover:bg-secondary border-gray-100 text-gray-700 hover:border-gray-200'
+            }`
+          }
+        >
+          <Activity className="w-3.5 h-3.5 text-primary" />
+          <span>API Usage &amp; MLflow</span>
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        </NavLink>
+
+        <div className="hidden md:flex items-center gap-2 text-gray-500 bg-secondary/60 px-3 py-1.5 rounded-full border border-gray-100">
+          <Database className="w-3.5 h-3.5 text-primary" />
           <span>Neon PostgreSQL</span>
         </div>
         
-        <div className="flex items-center gap-2 text-gray-500 bg-secondary/80 px-3 py-1.5 rounded-full border border-gray-100">
-          <Cpu className="w-4 h-4 text-primary" />
-          <span>Groq Llama 3.3</span>
+        <div className="hidden lg:flex items-center gap-2 text-gray-500 bg-secondary/60 px-3 py-1.5 rounded-full border border-gray-100">
+          <Cpu className="w-3.5 h-3.5 text-primary" />
+          <span>Groq LLaMA 3.3</span>
         </div>
 
-        <div className="flex items-center gap-2 bg-secondary/80 px-3 py-1.5 rounded-full border border-gray-100">
-          <span className="text-xs text-gray-400">API Status:</span>
+        <div className="flex items-center gap-2 bg-secondary/60 px-3 py-1.5 rounded-full border border-gray-100">
+          <span className="text-[11px] text-gray-400">API:</span>
           {apiStatus === 'online' && (
-            <span className="flex items-center gap-1.5 text-xs text-emerald-600">
-              <CheckCircle className="w-3.5 h-3.5 fill-emerald-50 text-emerald-600" />
+            <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-600">
+              <CheckCircle className="w-3 h-3 fill-emerald-50 text-emerald-600" />
               Online
             </span>
           )}
           {apiStatus === 'offline' && (
-            <span className="flex items-center gap-1.5 text-xs text-rose-600">
-              <XCircle className="w-3.5 h-3.5 fill-rose-50 text-rose-600" />
+            <span className="flex items-center gap-1 text-[11px] font-bold text-rose-600">
+              <XCircle className="w-3 h-3 fill-rose-50 text-rose-600" />
               Offline
             </span>
           )}
           {apiStatus === 'error' && (
-            <span className="flex items-center gap-1.5 text-xs text-amber-600">
-              <XCircle className="w-3.5 h-3.5 fill-amber-50 text-amber-600" />
+            <span className="flex items-center gap-1 text-[11px] font-bold text-amber-600">
+              <XCircle className="w-3 h-3 fill-amber-50 text-amber-600" />
               Error
             </span>
           )}
           {apiStatus === 'checking' && (
-            <span className="flex items-center gap-1.5 text-xs text-gray-400 animate-pulse">
+            <span className="flex items-center gap-1 text-[11px] text-gray-400 animate-pulse">
               Checking...
             </span>
           )}

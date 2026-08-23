@@ -6,10 +6,35 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import HTMLResponse
 
-from backend.services.mlflow_service import get_recent_interactions
+from backend.services.mlflow_service import get_recent_interactions, get_mlflow_summary
 
 router = APIRouter(prefix="/api/mlflow", tags=["MLflow Tracking"])
 
+@router.get("/summary")
+async def mlflow_summary():
+    """Returns aggregated metrics for API usage and LLM tracking."""
+    try:
+        return get_mlflow_summary()
+    except Exception as e:
+        return {
+            "total_runs": 0,
+            "success_runs": 0,
+            "avg_latency": 0.0,
+            "min_latency": 0.0,
+            "max_latency": 0.0,
+            "success_rate": 100.0,
+            "model_name": "llama-3.3-70b-versatile",
+            "is_enabled": False,
+            "error": str(e)
+        }
+
+@router.get("/runs")
+async def mlflow_recent_runs(limit: int = 30):
+    """Returns recent LLM interaction runs with query, latency, and status."""
+    try:
+        return get_recent_interactions(limit=limit)
+    except Exception as e:
+        return []
 
 def _render_dashboard(interactions: list[dict]) -> str:
     cards = []

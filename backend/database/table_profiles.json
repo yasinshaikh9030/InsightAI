@@ -1,0 +1,339 @@
+{
+  "supermarket_analysis": {
+    "table_name": "supermarket_analysis",
+    "row_count": 1000,
+    "column_count": 17,
+    "columns": [
+      {
+        "name": "invoice_id",
+        "type": "string",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 1000,
+        "sample_values": [
+          "750-67-8428",
+          "226-31-3081",
+          "631-41-3108",
+          "123-19-1176",
+          "373-73-7910"
+        ],
+        "stats": {
+          "top_value": "750-67-8428",
+          "top_frequency": 1
+        }
+      },
+      {
+        "name": "branch",
+        "type": "categorical",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 3,
+        "sample_values": [
+          "Alex",
+          "Giza",
+          "Alex",
+          "Alex",
+          "Alex"
+        ],
+        "stats": {
+          "top_value": "Alex",
+          "top_frequency": 340
+        }
+      },
+      {
+        "name": "city",
+        "type": "categorical",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 3,
+        "sample_values": [
+          "Yangon",
+          "Naypyitaw",
+          "Yangon",
+          "Yangon",
+          "Yangon"
+        ],
+        "stats": {
+          "top_value": "Yangon",
+          "top_frequency": 340
+        }
+      },
+      {
+        "name": "customer_type",
+        "type": "categorical",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 2,
+        "sample_values": [
+          "Member",
+          "Normal",
+          "Normal",
+          "Member",
+          "Member"
+        ],
+        "stats": {
+          "top_value": "Member",
+          "top_frequency": 565
+        }
+      },
+      {
+        "name": "gender",
+        "type": "categorical",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 2,
+        "sample_values": [
+          "Female",
+          "Female",
+          "Female",
+          "Female",
+          "Female"
+        ],
+        "stats": {
+          "top_value": "Female",
+          "top_frequency": 571
+        }
+      },
+      {
+        "name": "product_line",
+        "type": "categorical",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 6,
+        "sample_values": [
+          "Health and beauty",
+          "Electronic accessories",
+          "Home and lifestyle",
+          "Health and beauty",
+          "Sports and travel"
+        ],
+        "stats": {
+          "top_value": "Fashion accessories",
+          "top_frequency": 178
+        }
+      },
+      {
+        "name": "unit_price",
+        "type": "numeric",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 943,
+        "sample_values": [
+          74.69,
+          15.28,
+          46.33,
+          58.22,
+          86.31
+        ],
+        "stats": {
+          "min": 10.08,
+          "max": 99.96,
+          "mean": 55.67213,
+          "median": 55.230000000000004,
+          "std": 26.49462834791978
+        }
+      },
+      {
+        "name": "quantity",
+        "type": "numeric",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 10,
+        "sample_values": [
+          7,
+          5,
+          7,
+          8,
+          7
+        ],
+        "stats": {
+          "min": 1.0,
+          "max": 10.0,
+          "mean": 5.51,
+          "median": 5.0,
+          "std": 2.923430595455696
+        }
+      },
+      {
+        "name": "tax_5",
+        "type": "numeric",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 990,
+        "sample_values": [
+          26.1415,
+          3.82,
+          16.2155,
+          23.288,
+          30.2085
+        ],
+        "stats": {
+          "min": 0.5085,
+          "max": 49.65,
+          "mean": 15.379368999999999,
+          "median": 12.088000000000001,
+          "std": 11.708825480998659
+        }
+      },
+      {
+        "name": "sales",
+        "type": "numeric",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 990,
+        "sample_values": [
+          548.9715,
+          80.22,
+          340.5255,
+          489.048,
+          634.3785
+        ],
+        "stats": {
+          "min": 10.6785,
+          "max": 1042.65,
+          "mean": 322.966749,
+          "median": 253.848,
+          "std": 245.88533510097187
+        }
+      },
+      {
+        "name": "date",
+        "type": "datetime",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 89,
+        "sample_values": [
+          "2019-01-05 00:00:00",
+          "2019-03-08 00:00:00",
+          "2019-03-03 00:00:00",
+          "2019-01-27 00:00:00",
+          "2019-02-08 00:00:00"
+        ],
+        "stats": {
+          "min": "2019-01-01 00:00:00",
+          "max": "2019-03-30 00:00:00"
+        }
+      },
+      {
+        "name": "time",
+        "type": "datetime",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 506,
+        "sample_values": [
+          "2026-08-23 13:08:00",
+          "2026-08-23 10:29:00",
+          "2026-08-23 13:23:00",
+          "2026-08-23 20:33:00",
+          "2026-08-23 10:37:00"
+        ],
+        "stats": {
+          "min": "2026-08-23 10:00:00",
+          "max": "2026-08-23 20:59:00"
+        }
+      },
+      {
+        "name": "payment",
+        "type": "categorical",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 3,
+        "sample_values": [
+          "Ewallet",
+          "Cash",
+          "Credit card",
+          "Ewallet",
+          "Ewallet"
+        ],
+        "stats": {
+          "top_value": "Ewallet",
+          "top_frequency": 345
+        }
+      },
+      {
+        "name": "cogs",
+        "type": "numeric",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 990,
+        "sample_values": [
+          522.83,
+          76.4,
+          324.31,
+          465.76,
+          604.17
+        ],
+        "stats": {
+          "min": 10.17,
+          "max": 993.0,
+          "mean": 307.58738,
+          "median": 241.76,
+          "std": 234.1765096199732
+        }
+      },
+      {
+        "name": "gross_margin_percentage",
+        "type": "numeric",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 1,
+        "sample_values": [
+          4.761904762,
+          4.761904762,
+          4.761904762,
+          4.761904762,
+          4.761904762
+        ],
+        "stats": {
+          "min": 4.761904762,
+          "max": 4.761904762,
+          "mean": 4.761904762,
+          "median": 4.761904762,
+          "std": 0.0
+        }
+      },
+      {
+        "name": "gross_income",
+        "type": "numeric",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 990,
+        "sample_values": [
+          26.1415,
+          3.82,
+          16.2155,
+          23.288,
+          30.2085
+        ],
+        "stats": {
+          "min": 0.5085,
+          "max": 49.65,
+          "mean": 15.379368999999999,
+          "median": 12.088000000000001,
+          "std": 11.708825480998659
+        }
+      },
+      {
+        "name": "rating",
+        "type": "numeric",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 61,
+        "sample_values": [
+          9.1,
+          9.6,
+          7.4,
+          8.4,
+          5.3
+        ],
+        "stats": {
+          "min": 4.0,
+          "max": 10.0,
+          "mean": 6.9727,
+          "median": 7.0,
+          "std": 1.7185802943791215
+        }
+      }
+    ]
+  }
+}

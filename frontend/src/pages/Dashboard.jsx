@@ -7,18 +7,25 @@ import { API_BASE_URL } from '../api/config';
 function Dashboard() {
   const [sessions, setSessions] = useState([]);
   const [currentSessionId, setCurrentSessionId] = useState(null);
+  const [initialLoaded, setInitialLoaded] = useState(false);
 
-  const fetchSessions = async () => {
+  const fetchSessions = async (autoSelect = false) => {
     try {
       const response = await axios.get(`${API_BASE_URL}/api/chat/sessions`);
       setSessions(response.data);
+      if (autoSelect && response.data.length > 0 && currentSessionId === null) {
+        // Auto-load the most recent conversation by default
+        setCurrentSessionId(response.data[0].session_id);
+      }
     } catch (err) {
       console.error("Failed to load chat sessions:", err);
+    } finally {
+      setInitialLoaded(true);
     }
   };
 
   useEffect(() => {
-    fetchSessions();
+    fetchSessions(true);
   }, []);
 
   const handleSelectSession = (sessionId) => {
@@ -29,9 +36,10 @@ function Dashboard() {
     try {
       await axios.delete(`${API_BASE_URL}/api/chat/history/${sessionId}`);
       if (currentSessionId === sessionId) {
-        setCurrentSessionId(null);
+        const remaining = sessions.filter(s => s.session_id !== sessionId);
+        setCurrentSessionId(remaining.length > 0 ? remaining[0].session_id : null);
       }
-      fetchSessions();
+      fetchSessions(false);
     } catch (err) {
       console.error("Failed to delete session:", err);
     }
@@ -43,6 +51,7 @@ function Dashboard() {
 
   const handleSessionCreated = (sessionId) => {
     setCurrentSessionId(sessionId);
+    fetchSessions(false);
   };
 
   return (
@@ -51,7 +60,8 @@ function Dashboard() {
       <ChatWindow 
         sessionId={currentSessionId}
         onSessionCreated={handleSessionCreated}
-        refreshHistory={fetchSessions}
+        refreshHistory={() => fetchSessions(false)}
+        initialLoaded={initialLoaded}
       />
       
       {/* Session History Sidebar on Right */}

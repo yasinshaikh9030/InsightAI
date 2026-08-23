@@ -6,16 +6,17 @@ import { API_BASE_URL } from '../api/config';
 
 function Documents() {
   const [pdfs, setPdfs] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [deletingFile, setDeletingFile] = useState(null);
 
   const fetchPdfs = async () => {
     setLoading(true);
     try {
       const response = await axios.get(`${API_BASE_URL}/api/pdf/list`);
-      setPdfs(response.data);
+      setPdfs(response.data || []);
     } catch (err) {
       console.error("Failed to load PDF list:", err);
+      setPdfs([]);
     } finally {
       setLoading(false);
     }
@@ -74,11 +75,17 @@ function Documents() {
             </button>
           </div>
 
-          {pdfs.length === 0 ? (
+          {loading ? (
+            <div className="flex flex-col items-center justify-center py-12 gap-3 bg-secondary/20 rounded-2xl border border-gray-100/50 animate-fade-in">
+              <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin"></div>
+              <p className="text-xs font-bold text-dark">Connecting to Vector Store &amp; Loading Documents...</p>
+              <p className="text-[11px] text-gray-400">Fetching indexed PDF files and Chroma embeddings. Please wait a moment.</p>
+            </div>
+          ) : pdfs.length === 0 ? (
             <div className="text-center py-12 text-gray-400 text-sm bg-secondary/20 rounded-2xl border border-gray-100/50">
               <FileText className="w-8 h-8 text-gray-300 mx-auto mb-2" />
               <p className="font-semibold">No documents indexed yet</p>
-              <p className="text-xs text-gray-400 mt-0.5">Vector database is currently empty.</p>
+              <p className="text-xs text-gray-400 mt-0.5">Vector database is currently empty. Upload a PDF above to get started.</p>
             </div>
           ) : (
             <div className="flex flex-col gap-3">

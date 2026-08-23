@@ -13,13 +13,24 @@ else:
 
 
 # Directory settings
-APP_DATA_DIR = Path(os.getenv("APP_DATA_DIR", str(BASE_DIR))).expanduser()
+_env_app_data = os.getenv("APP_DATA_DIR")
+if _env_app_data and not (os.name == 'nt' and (_env_app_data.startswith('/app') or _env_app_data.startswith('\\app'))) and Path(_env_app_data).is_dir():
+    APP_DATA_DIR = Path(_env_app_data).resolve()
+else:
+    APP_DATA_DIR = BASE_DIR
+
 UPLOAD_DIR = APP_DATA_DIR / "uploads"
 DATABASE_DIR = APP_DATA_DIR / "database"
 CHROMA_DB_DIR = APP_DATA_DIR / "chroma_db"
-_default_mlflow_dir = (
-    APP_DATA_DIR / "mlflow" if os.getenv("APP_DATA_DIR") else BASE_DIR.parent / "mlflow"
-)
+
+# Resolve MLflow directory
+if (BASE_DIR.parent / "mlflow").exists():
+    _default_mlflow_dir = BASE_DIR.parent / "mlflow"
+elif (APP_DATA_DIR / "mlflow").exists():
+    _default_mlflow_dir = APP_DATA_DIR / "mlflow"
+else:
+    _default_mlflow_dir = BASE_DIR.parent / "mlflow"
+
 MLFLOW_DIR = Path(os.getenv("MLFLOW_DIR", str(_default_mlflow_dir))).expanduser()
 MLFLOW_ARTIFACT_ROOT = Path(
     os.getenv("MLFLOW_ARTIFACT_ROOT", str(MLFLOW_DIR / "artifacts"))
@@ -33,8 +44,32 @@ MLFLOW_DIR.mkdir(parents=True, exist_ok=True)
 MLFLOW_ARTIFACT_ROOT.mkdir(parents=True, exist_ok=True)
 
 # MLflow tracking configuration
-MLFLOW_DB_PATH = MLFLOW_DIR / "mlflow.db"
-MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", f"sqlite:///{MLFLOW_DB_PATH.as_posix()}")
+if (MLFLOW_DIR / "mlflow.db").exists():
+    MLFLOW_DB_PATH = MLFLOW_DIR / "mlflow.db"
+elif (BASE_DIR.parent / "mlflow.db").exists():
+    MLFLOW_DB_PATH = BASE_DIR.parent / "mlflow.db"
+else:
+    MLFLOW_DB_PATH = MLFLOW_DIR / "mlflow.db"
+
+_default_tracking_uri = f"sqlite:///{MLFLOW_DB_PATH.resolve().as_posix()}"
+_env_tracking_uri = os.getenv("MLFLOW_TRACKING_URI")
+
+# Auto-correct tracking URI if pointing to a non-existent absolute path or relative sqlite path
+if _env_tracking_uri and ("sqlite:///" in _env_tracking_uri):
+    cleaned_path = _env_tracking_uri.replace("sqlite:///", "").strip()
+    if not Path(cleaned_path).is_absolute():
+        resolved = (BASE_DIR.parent / cleaned_path).resolve()
+        if resolved.exists():
+            MLFLOW_TRACKING_URI = f"sqlite:///{resolved.as_posix()}"
+        else:
+            MLFLOW_TRACKING_URI = _default_tracking_uri
+    elif not Path(cleaned_path).exists() and MLFLOW_DB_PATH.exists():
+        MLFLOW_TRACKING_URI = _default_tracking_uri
+    else:
+        MLFLOW_TRACKING_URI = _env_tracking_uri
+else:
+    MLFLOW_TRACKING_URI = _default_tracking_uri
+
 MLFLOW_EXPERIMENT_NAME = os.getenv("MLFLOW_EXPERIMENT_NAME", "InsightAI_LLM_Tracking")
 
 

@@ -5,6 +5,7 @@ import Sidebar from './components/Sidebar';
 import Dashboard from './pages/Dashboard';
 import Analytics from './pages/Analytics';
 import Documents from './pages/Documents';
+import ApiUsage from './pages/ApiUsage';
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
               <Route path="/" element={<Dashboard />} />
               <Route path="/analytics" element={<Analytics />} />
               <Route path="/documents" element={<Documents />} />
+              <Route path="/usage" element={<ApiUsage />} />
             </Routes>
           </main>
         </div>

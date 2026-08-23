@@ -1,12 +1,13 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, BarChart3, FileText, HelpCircle, History } from 'lucide-react';
+import { LayoutDashboard, BarChart3, FileText, Activity, HelpCircle } from 'lucide-react';
 
 function Sidebar() {
   const menuItems = [
     { name: 'Dashboard', path: '/', icon: LayoutDashboard },
     { name: 'CSV Analytics', path: '/analytics', icon: BarChart3 },
-    { name: 'PDF Documents', path: '/documents', icon: FileText }
+    { name: 'PDF Documents', path: '/documents', icon: FileText },
+    { name: 'API Usage & MLflow', path: '/usage', icon: Activity }
   ];
 
   return (

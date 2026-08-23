@@ -3,7 +3,7 @@ from fastapi.responses import PlainTextResponse
 from backend.models import ChatRequest, ChatResponse
 from backend.services.llm_service import run_analytics_agent
 from backend.services.report_service import generate_session_report
-from backend.utils.history import load_chat_history, delete_chat_history, list_chat_sessions
+from backend.utils.history import load_chat_history, delete_chat_history, list_chat_sessions, load_all_messages_combined
 import uuid
 
 router = APIRouter(prefix="/api/chat", tags=["Chat & Agent Analytics"])
@@ -27,6 +27,14 @@ async def chat_interaction(request: ChatRequest):
 async def get_conversations_list():
     try:
         return list_chat_sessions()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.get("/history/all")
+async def get_all_history():
+    """Returns all chat messages across all sessions in chronological order."""
+    try:
+        return load_all_messages_combined()
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

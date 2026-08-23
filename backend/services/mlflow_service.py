@@ -176,3 +176,51 @@ def get_recent_interactions(limit: int = 25) -> List[Dict[str, Any]]:
         interactions.append(interaction)
 
     return interactions
+
+
+def get_mlflow_summary() -> Dict[str, Any]:
+    """Calculates overall metrics summary from tracked MLflow runs."""
+    try:
+        interactions = get_recent_interactions(limit=100)
+    except Exception:
+        interactions = []
+
+    total_runs = len(interactions)
+    if total_runs == 0:
+        return {
+            "total_runs": 0,
+            "success_runs": 0,
+            "avg_latency": 0.0,
+            "min_latency": 0.0,
+            "max_latency": 0.0,
+            "success_rate": 100.0,
+            "model_name": LLM_MODEL,
+            "experiment_name": MLFLOW_EXPERIMENT_NAME,
+            "tracking_uri": MLFLOW_TRACKING_URI,
+            "is_enabled": _mlflow_enabled
+        }
+
+    latencies = [
+        item.get("metrics", {}).get("latency_seconds", 0.0)
+        for item in interactions
+        if item.get("metrics", {}).get("latency_seconds") is not None
+    ]
+    
+    success_runs = sum(1 for item in interactions if item.get("status") in ("FINISHED", "SUCCESS"))
+    avg_latency = round(sum(latencies) / len(latencies), 3) if latencies else 0.0
+    min_latency = round(min(latencies), 3) if latencies else 0.0
+    max_latency = round(max(latencies), 3) if latencies else 0.0
+    success_rate = round((success_runs / total_runs) * 100, 1) if total_runs > 0 else 100.0
+
+    return {
+        "total_runs": total_runs,
+        "success_runs": success_runs,
+        "avg_latency": avg_latency,
+        "min_latency": min_latency,
+        "max_latency": max_latency,
+        "success_rate": success_rate,
+        "model_name": LLM_MODEL,
+        "experiment_name": MLFLOW_EXPERIMENT_NAME,
+        "tracking_uri": MLFLOW_TRACKING_URI,
+        "is_enabled": True
+    }
