@@ -30,7 +30,7 @@ function Navbar() {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-gray-100 bg-white/90 backdrop-blur-md px-6 py-3.5 flex items-center justify-between">
       {/* Brand */}
-      <Link to="/" className="flex items-center gap-3 group">
+      <Link to="/" className="flex items-center gap-3 group" aria-label="Return to InsightAI landing page">
         <div className="w-10 h-10 rounded-2xl bg-white border border-gray-100 p-1 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform overflow-hidden">
           <img src={logoImg} alt="InsightAI Logo" className="w-full h-full object-contain" />
         </div>
@@ -47,7 +47,7 @@ function Navbar() {
         
         {/* MLflow & API Usage Quick Link */}
         <NavLink
-          to="/usage"
+          to="/workspace/usage"
           className={({ isActive }) =>
             `flex items-center gap-2 px-3.5 py-1.5 rounded-full border transition-all ${
               isActive

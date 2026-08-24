@@ -4,11 +4,11 @@ import { LayoutDashboard, BarChart3, FileText, Activity, HelpCircle, SearchCheck
 
 function Sidebar() {
   const menuItems = [
-    { name: 'Dashboard', path: '/', icon: LayoutDashboard },
-    { name: 'CSV Analytics', path: '/analytics', icon: BarChart3 },
-    { name: 'PDF Documents', path: '/documents', icon: FileText },
-    { name: 'RCA Agent', path: '/rca', icon: SearchCheck },
-    { name: 'API Usage & MLflow', path: '/usage', icon: Activity }
+    { name: 'Dashboard', path: '/workspace', icon: LayoutDashboard },
+    { name: 'CSV Analytics', path: '/workspace/analytics', icon: BarChart3 },
+    { name: 'PDF Documents', path: '/workspace/documents', icon: FileText },
+    { name: 'RCA Agent', path: '/workspace/rca', icon: SearchCheck },
+    { name: 'API Usage & MLflow', path: '/workspace/usage', icon: Activity }
   ];
 
   return (

@@ -7,10 +7,21 @@ import Analytics from './pages/Analytics';
 import Documents from './pages/Documents';
 import ApiUsage from './pages/ApiUsage';
 import RCAAgent from './pages/RCAAgent';
+import Landing from './pages/Landing';
 
 function App() {
   return (
     <Router>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/workspace/*" element={<Workspace />} />
+      </Routes>
+    </Router>
+  );
+}
+
+function Workspace() {
+  return (
       <div className="flex flex-col h-screen w-screen overflow-hidden bg-white">
         {/* Top Header Navbar */}
         <Navbar />
@@ -23,16 +34,15 @@ function App() {
           {/* Page Container */}
           <main className="flex-1 flex flex-col overflow-hidden bg-white">
             <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/analytics" element={<Analytics />} />
-              <Route path="/documents" element={<Documents />} />
-              <Route path="/usage" element={<ApiUsage />} />
-              <Route path="/rca" element={<RCAAgent />} />
+              <Route index element={<Dashboard />} />
+              <Route path="analytics" element={<Analytics />} />
+              <Route path="documents" element={<Documents />} />
+              <Route path="usage" element={<ApiUsage />} />
+              <Route path="rca" element={<RCAAgent />} />
             </Routes>
           </main>
         </div>
       </div>
-    </Router>
   );
 }
 
