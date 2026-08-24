@@ -1,6 +1,15 @@
 # 🚀 InsightAI - AI Business Analytics Assistant
 
-**InsightAI** is an intelligent, agentic business analytics platform designed to analyze both **structured business data (CSVs / Neon PostgreSQL)** and **unstructured documentation (PDFs)** using natural language. Powered by the **Groq Llama 3.3 / GPT OSS** model, LangChain Tool Calling agents, Cloudinary storage, and ChromaDB vector store, InsightAI delivers accurate calculations, interactive chart visualizations, and semantic document search.
+**InsightAI** is an intelligent business analytics workspace for analysing **structured business data (CSV / PostgreSQL)** and **unstructured documents (PDF)** with natural language. It includes conversational analytics, semantic document search, MLflow observability, and an evidence-first Root Cause Analysis (RCA) agent.
+
+## ✨ Features
+
+- **Analytics workspace:** upload, profile, and query CSV datasets.
+- **Document intelligence:** index PDFs and retrieve grounded answers with RAG.
+- **Root Cause Analysis agent:** investigate a business change (for example, “Why did sales decrease in July?”), quantify contributor impact, separate observed facts from possible drivers, and provide evidence-based next actions.
+- **Interactive charts and reporting:** generated visualizations and exportable conversation reports.
+- **MLflow observability:** track inference latency, request metadata, and generated artifacts.
+- **Responsive UI:** landing page plus desktop and mobile workspace navigation.
 
 ---
 
@@ -29,6 +38,11 @@
 ### **MLOps & Tracking**
 * **MLflow:** Tracking server for LLM latency, user query logging, charts count, and response artifact storage.
 
+### **RCA agent**
+* **Evidence first:** `POST /api/rca/analyze` uses uploaded CSV data through a read-only adapter; it does not alter the source dataset.
+* **Deterministic analysis:** detects an applicable metric and time period, identifies high-impact contributors, and labels confidence as evidence strength rather than statistical probability.
+* **Optional enrichment:** an LLM may write a short evidence-bound narrative, and public guidance can be added to recommendations. Neither changes the numerical root-cause result.
+
 ---
 
 ## 🐳 Docker Deployment (Optimal Multi-Stage with Caching)
@@ -39,6 +53,8 @@ docker-compose up --build
 ```
 * **Frontend:** `http://localhost:5173`
 * **Backend:** `http://localhost:8000`
+
+Stop the stack with `docker-compose down`. Local uploads, Chroma data, SQLite data, and MLflow artifacts are mounted through the volumes declared in `docker-compose.yml`.
 
 ---
 
@@ -98,15 +114,50 @@ docker run -p 5173:80 insightai-frontend
    * `VITE_API_URL`: Your deployed Render backend URL (e.g. `https://insightai-backend.onrender.com` without trailing slash).
 6. Click **Deploy**. Vercel will automatically build the project and handle SPA routing via `vercel.json`.
 
+### **C. Backend deployment on Railway**
+
+The repository includes [railway.toml](railway.toml), configured to build [backend/Dockerfile](backend/Dockerfile) and use `/api/health` as its health check.
+
+1. Create a Railway project and deploy this GitHub repository.
+2. Railway detects `railway.toml`; set the service's root directory to the repository root.
+3. Add the same backend environment variables listed for Render.
+4. Set `CORS_ORIGINS` to include the deployed frontend URL, for example `https://your-app.vercel.app`.
+5. If you need persistent local uploads, chat history, or MLflow data on Railway, mount a volume and set `APP_DATA_DIR` to its mount path (for example `/app/data`). Managed Neon, Chroma Cloud, and Cloudinary are recommended for production persistence.
+
+### **Deployment checklist**
+
+- Set `VITE_API_URL` to the public backend URL when building/deploying the frontend.
+- Set `CORS_ORIGINS` to the exact frontend origin(s), comma separated.
+- Never commit `backend/.env` or provider API keys.
+- Confirm the backend health endpoint at `https://your-backend.example/api/health` before connecting the frontend.
+
 ---
 
 ## 💻 Local Development Setup
 
 ### **1. Clone Repository**
+
+Use whichever Git provider authentication method you have configured.
+
+**HTTPS (works everywhere):**
 ```bash
-git clone https://github.com/your-username/InsightAI.git
+git clone https://github.com/yasinshaikh9030/InsightAI.git
 cd InsightAI
 ```
+
+**SSH (recommended after adding an SSH key to GitHub):**
+```bash
+git clone git@github.com:yasinshaikh9030/InsightAI.git
+cd InsightAI
+```
+
+**GitHub CLI:**
+```bash
+gh repo clone yasinshaikh9030/InsightAI
+cd InsightAI
+```
+
+To download without Git, use GitHub’s **Code → Download ZIP**, extract the archive, and open the extracted `InsightAI` directory in your terminal or editor.
 
 ### **2. Backend Setup**
 ```bash
@@ -118,7 +169,25 @@ source backend/venv/bin/activate
 
 pip install -r backend/requirements.txt
 ```
-Create `backend/.env` with your `GROQ_API_KEY`, `DATABASE_URL`, and `CLOUDINARY` credentials.
+Create `backend/.env` from `backend/.env.example`, then provide your `GROQ_API_KEY`, `DATABASE_URL`, Cloudinary, and (if used) Chroma Cloud credentials.
+
+```bash
+# macOS/Linux
+cp backend/.env.example backend/.env
+
+# PowerShell
+Copy-Item backend/.env.example backend/.env
+```
+
+For RCA, the baseline numerical analysis works without an LLM. The optional controls are:
+
+```env
+RCA_ENABLE_LLM=false
+RCA_LLM_API_KEY=
+RCA_LLM_MODEL=
+RCA_ENABLE_WEB_RESEARCH=true
+RCA_WEB_SEARCH_TIMEOUT=4
+```
 
 ### **3. Start Services**
 ```bash
@@ -132,6 +201,14 @@ npm run dev
 
 # Terminal 3: Start MLflow Tracking Server
 mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db --port 5000
+```
+
+Open the app at `http://localhost:5173`, upload a CSV in **CSV Analytics**, then select **RCA Agent** to investigate it. The API docs are available at `http://localhost:8000/docs`.
+
+### **4. Run RCA tests**
+
+```bash
+python -m unittest discover -s backend/rca/tests
 ```
 
 ---
