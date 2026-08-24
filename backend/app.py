@@ -6,6 +6,7 @@ from backend.routes.csv_routes import router as csv_router
 from backend.routes.pdf_routes import router as pdf_router
 from backend.routes.chat_routes import router as chat_router
 from backend.routes.mlflow_routes import router as mlflow_router
+from backend.rca.routes import router as rca_router
 
 app = FastAPI(
     title="InsightAI API",
@@ -32,6 +33,7 @@ app.include_router(csv_router)
 app.include_router(pdf_router)
 app.include_router(chat_router)
 app.include_router(mlflow_router)
+app.include_router(rca_router)
 
 @app.get("/api/health")
 async def health_check():

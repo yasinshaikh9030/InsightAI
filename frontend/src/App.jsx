@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard';
 import Analytics from './pages/Analytics';
 import Documents from './pages/Documents';
 import ApiUsage from './pages/ApiUsage';
+import RCAAgent from './pages/RCAAgent';
 
 function App() {
   return (
@@ -26,6 +27,7 @@ function App() {
               <Route path="/analytics" element={<Analytics />} />
               <Route path="/documents" element={<Documents />} />
               <Route path="/usage" element={<ApiUsage />} />
+              <Route path="/rca" element={<RCAAgent />} />
             </Routes>
           </main>
         </div>
