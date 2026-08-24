@@ -22,17 +22,17 @@ function App() {
 
 function Workspace() {
   return (
-      <div className="flex flex-col h-screen w-screen overflow-hidden bg-white">
+      <div className="flex flex-col h-[100dvh] w-full overflow-hidden bg-white">
         {/* Top Header Navbar */}
         <Navbar />
 
         {/* Workspace Layout */}
-        <div className="flex flex-1 overflow-hidden">
+        <div className="flex flex-1 min-h-0 overflow-hidden">
           {/* Left Sidebar Navigation */}
           <Sidebar />
 
           {/* Page Container */}
-          <main className="flex-1 flex flex-col overflow-hidden bg-white">
+          <main className="flex-1 min-w-0 flex flex-col overflow-hidden bg-white pb-16 md:pb-0">
             <Routes>
               <Route index element={<Dashboard />} />
               <Route path="analytics" element={<Analytics />} />

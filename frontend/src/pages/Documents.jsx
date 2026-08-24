@@ -45,7 +45,7 @@ function Documents() {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#FCFCFC] p-8">
+    <div className="flex-1 min-w-0 overflow-y-auto bg-[#FCFCFC] p-4 sm:p-6 md:p-8">
       <div className="max-w-4xl mx-auto flex flex-col gap-8">
 
         {/* Header */}
@@ -59,7 +59,7 @@ function Documents() {
 
         {/* Existing PDFs Catalog */}
         <div className="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm">
-          <div className="flex items-center justify-between border-b border-gray-50 pb-4 mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-50 pb-4 mb-6">
             <div className="flex items-center gap-2">
               <Database className="w-5 h-5 text-primary" />
               <h3 className="text-sm font-bold text-dark">Vector Store Index (ChromaDB &amp; Cloudinary)</h3>
@@ -85,7 +85,7 @@ function Documents() {
               {pdfs.map((pdf, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between p-4 rounded-2xl bg-secondary/25 border border-gray-100 hover:bg-secondary/40 transition-colors"
+                  className="flex flex-col items-stretch gap-3 p-4 rounded-2xl bg-secondary/25 border border-gray-100 hover:bg-secondary/40 transition-colors sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex items-center gap-3 overflow-hidden pr-4">
                     <div className="bg-primary/10 text-primary p-2.5 rounded-xl shrink-0">
@@ -116,7 +116,7 @@ function Documents() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
                     {/* View — opens PDF inline in browser (Cloudinary image type) */}
                     {pdf.view_url && (
                       <a

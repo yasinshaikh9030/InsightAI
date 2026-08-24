@@ -13,7 +13,7 @@ function History({ sessions, currentSessionId, onSelectSession, onDeleteSession,
   };
 
   return (
-    <div className="w-80 border-l border-gray-100 bg-white h-[calc(100vh-73px)] flex flex-col justify-between p-4 shrink-0">
+    <div className="hidden lg:flex w-80 border-l border-gray-100 bg-white h-full flex-col justify-between p-4 shrink-0">
       <div className="flex flex-col gap-3 overflow-hidden h-full">
         {/* New Conversation Button */}
         <button

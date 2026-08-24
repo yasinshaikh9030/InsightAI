@@ -72,7 +72,7 @@ function UploadCSV({ onUploadSuccess }) {
         onDragOver={handleDrag}
         onDragLeave={handleDrag}
         onDrop={handleDrop}
-        className={`border-2 border-dashed rounded-3xl p-10 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-300 relative ${
+        className={`border-2 border-dashed rounded-3xl p-6 sm:p-10 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-300 relative ${
           dragActive 
             ? 'border-primary bg-primary/5 scale-[0.99]' 
             : 'border-gray-200 hover:border-primary/50 hover:bg-secondary/50'

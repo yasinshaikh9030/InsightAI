@@ -69,11 +69,11 @@ function ApiUsage() {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#FCFCFC] p-8">
+    <div className="flex-1 min-w-0 overflow-y-auto bg-[#FCFCFC] p-4 sm:p-6 md:p-8">
       <div className="max-w-5xl mx-auto flex flex-col gap-8">
         
         {/* Page Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-xl font-bold text-dark m-0 flex items-center gap-2.5">
               <Activity className="w-6 h-6 text-primary" />
@@ -84,7 +84,7 @@ function ApiUsage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <a
               href="http://localhost:5000"
               target="_blank"
@@ -207,7 +207,7 @@ function ApiUsage() {
 
         {/* Recent Tracked Inference Runs */}
         <div className="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm">
-          <div className="flex items-center justify-between border-b border-gray-50 pb-4 mb-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-50 pb-4 mb-5">
             <div className="flex items-center gap-2">
               <BarChart3 className="w-5 h-5 text-primary" />
               <h3 className="text-sm font-bold text-dark">Recent Tracked Interaction Runs</h3>

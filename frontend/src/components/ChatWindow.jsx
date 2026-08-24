@@ -146,12 +146,12 @@ function ChatWindow({ sessionId, onSessionCreated, refreshHistory, initialLoaded
   };
 
   return (
-    <div className="flex-1 bg-[#FCFCFC] h-[calc(100vh-73px)] flex flex-col justify-between overflow-hidden">
+    <div className="flex-1 min-w-0 bg-[#FCFCFC] h-full flex flex-col justify-between overflow-hidden">
       {/* Top Header */}
-      <div className="bg-white border-b border-gray-100 px-6 py-3 flex items-center justify-between shrink-0">
+      <div className="bg-white border-b border-gray-100 px-4 py-3 sm:px-6 flex items-center justify-between shrink-0 gap-3">
         <div className="flex items-center gap-2">
           <Sparkles className="w-5 h-5 text-primary" />
-          <h2 className="text-sm font-bold text-dark">
+          <h2 className="text-sm font-bold text-dark truncate">
             {sessionId === 'all' ? 'All Historical Conversations' : 'Active Analytics Sandbox'}
           </h2>
           {sessionId === 'all' && (
@@ -166,13 +166,13 @@ function ChatWindow({ sessionId, onSessionCreated, refreshHistory, initialLoaded
             className="flex items-center gap-1.5 bg-white border border-gray-200 hover:border-primary/50 text-dark hover:text-primary font-bold text-xs px-3.5 py-1.8 rounded-xl shadow-sm hover:shadow transition-all duration-200"
           >
             <Download className="w-4 h-4" />
-            <span>Export PDF</span>
+            <span className="hidden sm:inline">Export PDF</span>
           </button>
         )}
       </div>
 
       {/* Messages Feed */}
-      <div className="flex-1 overflow-y-auto px-6 py-8 flex flex-col gap-6">
+      <div className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-8 flex flex-col gap-5 sm:gap-6">
         {messages.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center max-w-lg mx-auto py-10">
             <div className="w-20 h-20 rounded-3xl bg-primary/5 border border-primary/10 flex items-center justify-center p-3 mb-4 shadow-sm animate-bounce">
@@ -182,7 +182,7 @@ function ChatWindow({ sessionId, onSessionCreated, refreshHistory, initialLoaded
             <p className="text-sm text-gray-400 leading-relaxed mb-6">
               AI business intelligence agent with instant SQL analytics on PostgreSQL / SQLite and semantic search on your uploaded PDFs.
             </p>
-            <div className="grid grid-cols-2 gap-3 w-full max-w-md">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-md">
               <button 
                 onClick={() => setInput("Which product lines are performing best in regional sales?")}
                 className="bg-white hover:bg-secondary/60 border border-gray-200 hover:border-primary/40 p-3.5 rounded-2xl text-left text-xs font-semibold text-gray-700 transition-all shadow-sm"
@@ -326,7 +326,7 @@ function ChatWindow({ sessionId, onSessionCreated, refreshHistory, initialLoaded
       )}
 
       {/* Input Form */}
-      <form onSubmit={handleSubmit} className="border-t border-gray-100 bg-white px-6 py-4 flex gap-3 shrink-0">
+      <form onSubmit={handleSubmit} className="border-t border-gray-100 bg-white px-3 py-3 sm:px-6 sm:py-4 flex gap-2 sm:gap-3 shrink-0">
         <input 
           ref={inputRef}
           type="text" 

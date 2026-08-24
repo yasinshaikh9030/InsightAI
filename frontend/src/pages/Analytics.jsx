@@ -83,7 +83,7 @@ function Analytics() {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#FCFCFC] p-8">
+    <div className="flex-1 min-w-0 overflow-y-auto bg-[#FCFCFC] p-4 sm:p-6 md:p-8">
       <div className="max-w-4xl mx-auto flex flex-col gap-8">
         
         {/* Header */}
@@ -97,12 +97,12 @@ function Analytics() {
 
         {/* Existing Tables Section */}
         <div className="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm">
-          <div className="flex items-center justify-between border-b border-gray-50 pb-4 mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-50 pb-4 mb-6">
             <div className="flex items-center gap-2">
               <Database className="w-5 h-5 text-primary" />
               <h3 className="text-sm font-bold text-dark">Neon PostgreSQL Database Catalog</h3>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 sm:gap-4">
               {selectedTable && !loading && (
                 <button
                   onClick={() => handleDeleteTable(selectedTable)}
