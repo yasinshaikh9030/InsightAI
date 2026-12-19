@@ -6,7 +6,7 @@ import cloudinary.uploader
 from typing import Dict, Any, List
 from backend.rag.loader import extract_text_from_bytes
 from backend.rag.splitter import split_document_text
-from backend.rag.vectordb import add_documents_to_db, get_vector_db
+from backend.rag.vectordb import add_documents_to_db, delete_documents_by_source
 from backend.services.cloudinary_service import is_cloudinary_configured, _init_cloudinary
 
 logger = logging.getLogger(__name__)
@@ -97,7 +97,7 @@ def process_pdf_upload(file_bytes: bytes, filename: str) -> dict:
     1. Upload raw bytes to Cloudinary as resource_type='image' (inline-viewable)
     2. Extract text from bytes
     3. Split into chunks
-    4. Embed chunks into ChromaDB
+    4. Embed chunks into Qdrant Cloud
     5. Return result with Cloudinary view + download URLs
     """
     cloudinary_res = {}
@@ -145,7 +145,7 @@ def process_pdf_upload(file_bytes: bytes, filename: str) -> dict:
         if cloudinary_res.get("secure_url"):
             doc.metadata["cloudinary_url"] = cloudinary_res.get("secure_url")
 
-    # 4. Embed into ChromaDB
+    # 4. Embed into Qdrant Cloud
     add_documents_to_db(docs)
 
     stats = {
@@ -167,25 +167,18 @@ def process_pdf_upload(file_bytes: bytes, filename: str) -> dict:
 def delete_pdf(filename: str) -> dict:
     """
     Deletes a PDF:
-    1. Removes chunks from ChromaDB by source metadata
+    1. Removes chunks from Qdrant by source metadata
     2. Deletes from Cloudinary (image resource type)
     """
     errors = []
 
-    # 1. Remove chunks from Chroma
+    # 1. Remove chunks from Qdrant
     try:
-        db = get_vector_db()
-        collection = db._collection
-        results = collection.get(where={"source": filename})
-        ids_to_delete = results.get("ids", [])
-        if ids_to_delete:
-            collection.delete(ids=ids_to_delete)
-            logger.info(f"Deleted {len(ids_to_delete)} Chroma chunks for '{filename}'")
-        else:
-            logger.warning(f"No Chroma chunks found for source='{filename}'")
+        delete_documents_by_source(filename)
+        logger.info("Deleted Qdrant chunks for '%s'", filename)
     except Exception as e:
-        logger.error(f"Chroma deletion failed for '{filename}': {e}")
-        errors.append(f"Chroma: {str(e)}")
+        logger.error(f"Qdrant deletion failed for '{filename}': {e}")
+        errors.append(f"Qdrant: {str(e)}")
 
     # 2. Remove from Cloudinary (image resource type)
     try:

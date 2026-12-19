@@ -32,8 +32,8 @@ RUN pip install --no-cache-dir --upgrade pip && \
 COPY backend /app/backend
 
 # Local directories are intentionally empty at image build time. In production,
-# use the configured managed PostgreSQL, Chroma Cloud, and Cloudinary services.
-RUN mkdir -p /app/backend/uploads /app/backend/database /app/backend/chroma_db /app/mlflow/artifacts
+# use the configured managed PostgreSQL, Qdrant Cloud, and Cloudinary services.
+RUN mkdir -p /app/backend/uploads /app/backend/database /app/mlflow/artifacts
 
 # Railway supplies PORT at runtime.
 EXPOSE 8000

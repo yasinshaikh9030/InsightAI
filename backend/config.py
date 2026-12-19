@@ -21,7 +21,6 @@ else:
 
 UPLOAD_DIR = APP_DATA_DIR / "uploads"
 DATABASE_DIR = APP_DATA_DIR / "database"
-CHROMA_DB_DIR = APP_DATA_DIR / "chroma_db"
 
 # Resolve MLflow directory
 if (BASE_DIR.parent / "mlflow").exists():
@@ -39,7 +38,6 @@ MLFLOW_ARTIFACT_ROOT = Path(
 # Ensure directories exist
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 DATABASE_DIR.mkdir(parents=True, exist_ok=True)
-CHROMA_DB_DIR.mkdir(parents=True, exist_ok=True)
 MLFLOW_DIR.mkdir(parents=True, exist_ok=True)
 MLFLOW_ARTIFACT_ROOT.mkdir(parents=True, exist_ok=True)
 
@@ -85,14 +83,9 @@ DATABASE_URL = _raw_db_url
 # API Keys
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
-# Chroma Vector DB Configuration
-CHROMA_API_KEY = os.getenv("CHROMA_API_KEY")
-CHROMA_TENANT = os.getenv("CHROMA_TENANT")
-CHROMA_DATABASE = os.getenv("CHROMA_DATABASE", "default_database")
-CHROMA_CLOUD_HOST = os.getenv("CHROMA_CLOUD_HOST", "api.trychroma.com")
-CHROMA_HOST = os.getenv("CHROMA_HOST")
-CHROMA_PORT = int(os.getenv("CHROMA_PORT")) if os.getenv("CHROMA_PORT") else None
-CHROMA_SSL = os.getenv("CHROMA_SSL", "false").lower() in ("true", "1", "yes")
+# Qdrant Cloud vector store
+QDRANT_URL = os.getenv("QDRANT_URL")
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
 
 # Cloudinary Configuration
 CLOUDINARY_CLOUD_NAME = os.getenv("CLOUDINARY_CLOUD_NAME")

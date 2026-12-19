@@ -10,7 +10,7 @@ async def upload_pdf_file(file: UploadFile = File(...)):
     Accepts a PDF upload, processes it fully in-memory:
     - No local disk write
     - Uploads original bytes directly to Cloudinary
-    - Embeds text chunks into ChromaDB
+    - Embeds text chunks into Qdrant
     """
     if not file.filename.lower().endswith('.pdf'):
         raise HTTPException(status_code=400, detail="Only PDF files are allowed.")
@@ -39,7 +39,7 @@ async def list_processed_pdfs():
 @router.delete("/{filename}")
 async def delete_pdf_file(filename: str):
     """
-    Deletes a PDF: removes chunks from Chroma and deletes from Cloudinary.
+    Deletes a PDF: removes chunks from Qdrant and deletes from Cloudinary.
     No local file to remove.
     """
     try:

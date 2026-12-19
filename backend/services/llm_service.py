@@ -56,7 +56,7 @@ def run_analytics_agent(query: str, session_id: str) -> ChatResponse:
             "Hello! I am InsightAI, your AI business analytics assistant.\n\n"
             "### Key Metrics\n"
             "* System status: Online & active\n"
-            "* Available Databases: Neon PostgreSQL (Sales/Inventory/Promotions), ChromaDB (RAG PDFs)\n\n"
+            "* Available Databases: Neon PostgreSQL (Sales/Inventory/Promotions), Qdrant (RAG PDFs)\n\n"
             "### Insights\n"
             "I can run complex aggregations on your cloud business tables or search through vectorized files for semantic information.\n\n"
             "### Recommendation\n"
