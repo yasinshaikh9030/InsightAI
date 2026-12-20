@@ -50,5 +50,7 @@ async def delete_csv_table(table_name: str):
     try:
         delete_table(table_name)
         return {"status": "success", "message": f"Table '{table_name}' deleted successfully."}
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to delete table: {str(e)}")

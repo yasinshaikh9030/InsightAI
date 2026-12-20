@@ -30,7 +30,7 @@ function Documents() {
   };
 
   const handleDelete = async (filename) => {
-    if (!window.confirm(`Delete "${filename}" from the vector store, Cloudinary, and local disk?`)) return;
+    if (!window.confirm(`Delete "${filename}" from Qdrant and Cloudinary? Evaluation source copies will be kept.`)) return;
 
     setDeletingFile(filename);
     try {
@@ -51,7 +51,7 @@ function Documents() {
         {/* Header */}
         <div>
           <h2 className="text-xl font-bold text-dark m-0">Unstructured Document Indexing (RAG)</h2>
-          <p className="text-sm text-gray-400 mt-1">Upload reports, policies, or guidelines to extract text, create vector embeddings in ChromaDB, and store original files in Cloudinary.</p>
+          <p className="text-sm text-gray-400 mt-1">Upload reports, policies, or guidelines to extract text, create vector embeddings in Qdrant, and store original files in Cloudinary.</p>
         </div>
 
         {/* Upload Component */}
@@ -62,7 +62,7 @@ function Documents() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-50 pb-4 mb-6">
             <div className="flex items-center gap-2">
               <Database className="w-5 h-5 text-primary" />
-              <h3 className="text-sm font-bold text-dark">Vector Store Index (ChromaDB &amp; Cloudinary)</h3>
+              <h3 className="text-sm font-bold text-dark">Vector Store Index (Qdrant &amp; Cloudinary)</h3>
             </div>
             <button
               onClick={fetchPdfs}
@@ -176,7 +176,7 @@ function Documents() {
             <h4 className="text-sm font-bold text-dark">Semantic Retrieval inside Chat</h4>
             <p className="text-xs text-gray-600 leading-relaxed mt-1">
               Once documents are listed above as <strong>Indexed</strong>, you can query them directly in the chat workspace.
-              The agent will dynamically fetch the relevant text sections from ChromaDB and provide accurate insights.
+              The agent will dynamically fetch the relevant text sections from Qdrant.
             </p>
           </div>
         </div>

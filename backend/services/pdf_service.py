@@ -4,9 +4,10 @@ import cloudinary
 import cloudinary.api
 import cloudinary.uploader
 from typing import Dict, Any, List
-from backend.rag.loader import extract_text_from_bytes
-from backend.rag.splitter import split_document_text
-from backend.rag.vectordb import add_documents_to_db, delete_documents_by_source
+from backend.rag.loader import extract_pages_from_bytes
+from backend.rag.splitter import split_document_pages
+from backend.services.evaluation_data import save_raw_upload
+from backend.rag.vectordb import add_documents_to_db, delete_documents_by_cloudinary_url
 from backend.services.cloudinary_service import is_cloudinary_configured, _init_cloudinary
 
 logger = logging.getLogger(__name__)
@@ -47,7 +48,7 @@ def _cloudinary_list_pdfs() -> List[Dict[str, Any]]:
                     prefix=CLOUDINARY_FOLDER,
                     max_results=100
                 )
-                all_resources.extend(result.get("resources", []))
+                all_resources.extend({**resource, "_resource_type": rtype} for resource in result.get("resources", []))
             except Exception:
                 pass  # resource type may have no results
 
@@ -55,9 +56,10 @@ def _cloudinary_list_pdfs() -> List[Dict[str, Any]]:
         seen = set()
         for r in all_resources:
             public_id = r.get("public_id", "")
-            if public_id in seen:
+            identity = (r.get("_resource_type"), public_id)
+            if identity in seen:
                 continue
-            seen.add(public_id)
+            seen.add(identity)
 
             secure_url = r.get("secure_url", "")
             # Extract filename from the URL (last path segment)
@@ -74,6 +76,7 @@ def _cloudinary_list_pdfs() -> List[Dict[str, Any]]:
                 "view_url": secure_url,
                 "download_url": download_url,
                 "cloudinary_public_id": public_id,
+                "resource_type": r.get("_resource_type"),
                 "bytes": r.get("bytes", 0),
                 "created_at": r.get("created_at", ""),
                 "stats": {}
@@ -100,8 +103,17 @@ def process_pdf_upload(file_bytes: bytes, filename: str) -> dict:
     4. Embed chunks into Qdrant Cloud
     5. Return result with Cloudinary view + download URLs
     """
+    save_raw_upload(file_bytes, filename, "pdf")
+    pages = extract_pages_from_bytes(file_bytes)
+    docs = split_document_pages(pages)
+    if not docs:
+        raise ValueError("No extractable text was found in this PDF. Scanned documents require OCR.")
+    text = "\n\n".join(page["text"] for page in pages if page["text"].strip())
     cloudinary_res = {}
 
+    # A Cloudinary URL uniquely links the visible document to its Qdrant chunks.
+    if not is_cloudinary_configured():
+        raise RuntimeError("Cloudinary must be configured to upload and manage PDF documents.")
     # 1. Upload PDF bytes to Cloudinary as 'image' type (serves PDFs inline in browsers)
     if is_cloudinary_configured():
         try:
@@ -129,15 +141,12 @@ def process_pdf_upload(file_bytes: bytes, filename: str) -> dict:
             logger.info(f"Uploaded '{filename}' to Cloudinary (image type): {secure_url}")
         except Exception as e:
             logger.error(f"Cloudinary upload failed for '{filename}': {e}")
-            cloudinary_res = {"error": str(e)}
+            raise RuntimeError("PDF upload to Cloudinary failed; no vectors were indexed.") from e
+    if not cloudinary_res.get("secure_url"):
+        raise RuntimeError("Cloudinary did not return a URL; no vectors were indexed.")
 
     # 2. Extract text from PDF bytes (in-memory)
-    text = extract_text_from_bytes(file_bytes, filename)
-
-    # 3. Split text into chunks
-    docs = split_document_text(text)
-    if not docs:
-        raise ValueError("No text chunks could be generated from the document.")
+    # Text extraction and page-aware splitting completed before remote uploads.
 
     # Attach source metadata
     for doc in docs:
@@ -151,7 +160,9 @@ def process_pdf_upload(file_bytes: bytes, filename: str) -> dict:
     stats = {
         "char_count": len(text),
         "word_count": len(text.split()),
-        "chunk_count": len(docs)
+        "chunk_count": len(docs),
+        "page_count": len(pages),
+        "empty_page_count": sum(not page["text"].strip() for page in pages),
     }
 
     return {
@@ -164,49 +175,28 @@ def process_pdf_upload(file_bytes: bytes, filename: str) -> dict:
     }
 
 
-def delete_pdf(filename: str) -> dict:
+def delete_pdf(filename: str, pdf: dict) -> dict:
     """
     Deletes a PDF:
     1. Removes chunks from Qdrant by source metadata
     2. Deletes from Cloudinary (image resource type)
     """
-    errors = []
-
-    # 1. Remove chunks from Qdrant
-    try:
-        delete_documents_by_source(filename)
-        logger.info("Deleted Qdrant chunks for '%s'", filename)
-    except Exception as e:
-        logger.error(f"Qdrant deletion failed for '{filename}': {e}")
-        errors.append(f"Qdrant: {str(e)}")
-
-    # 2. Remove from Cloudinary (image resource type)
-    try:
-        if is_cloudinary_configured():
-            _init_cloudinary()
-            result = cloudinary.api.resources(
-                type="upload",
-                resource_type="image",
-                prefix=CLOUDINARY_FOLDER,
-                max_results=100
-            )
-            # Match by filename in the URL
-            base_name = filename.rsplit(".", 1)[0].lower()
-            matched = [
-                r for r in result.get("resources", [])
-                if r.get("public_id", "").split("/")[-1].lower().startswith(base_name)
-            ]
-            for r in matched:
-                public_id = r.get("public_id")
-                del_result = cloudinary.uploader.destroy(public_id, resource_type="image")
-                logger.info(f"Cloudinary deleted '{public_id}': {del_result}")
-    except Exception as e:
-        logger.error(f"Cloudinary deletion failed for '{filename}': {e}")
-        errors.append(f"Cloudinary: {str(e)}")
+    url = pdf.get("url")
+    public_id = pdf.get("cloudinary_public_id")
+    resource_type = pdf.get("resource_type")
+    if not url or not public_id or resource_type not in ("image", "raw"):
+        raise ValueError("Cannot safely identify this PDF in both storage systems.")
+    # Chunks are tagged with the exact URL returned during this upload. Matching
+    # filenames alone is unsafe when two files share a prefix or a name.
+    delete_documents_by_cloudinary_url(url)
+    _init_cloudinary()
+    result = cloudinary.uploader.destroy(public_id, resource_type=resource_type)
+    if result.get("result") not in ("ok", "not found"):
+        raise RuntimeError("Qdrant chunks were removed, but Cloudinary deletion failed. Retry deletion.")
 
     return {
         "filename": filename,
         "deleted": True,
-        "errors": errors,
+        "errors": [],
         "message": f"'{filename}' removed from vector DB and Cloudinary."
     }

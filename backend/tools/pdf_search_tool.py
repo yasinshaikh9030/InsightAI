@@ -15,7 +15,7 @@ def search_pdf_documents(query: str) -> str:
         
         formatted = []
         for i, chunk in enumerate(chunks):
-            formatted.append(f"--- Chunk {i+1} (Source Index: {chunk.metadata.get('source_index')}) ---\n{chunk.page_content}")
+            formatted.append(f"--- Chunk {i+1} (Source: {chunk.metadata.get('source', 'Unknown')}, Page: {chunk.metadata.get('page_number', 'Unknown')}, Source Index: {chunk.metadata.get('source_index')}) ---\n{chunk.page_content}")
         return "\n\n".join(formatted)
     except Exception as e:
         return f"Error searching PDF documents: {str(e)}"

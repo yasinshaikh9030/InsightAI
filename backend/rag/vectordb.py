@@ -32,3 +32,12 @@ def delete_documents_by_source(filename: str):
         db.client.delete(collection_name=db.collection_name, points_selector=models.FilterSelector(filter=models.Filter(must=[models.FieldCondition(key="metadata.source", match=models.MatchValue(value=filename))])), wait=True)
     finally:
         db.client.close()
+
+
+def delete_documents_by_cloudinary_url(url: str):
+    """Delete only chunks belonging to the exact Cloudinary upload."""
+    db = get_vector_db()
+    try:
+        db.client.delete(collection_name=db.collection_name, points_selector=models.FilterSelector(filter=models.Filter(must=[models.FieldCondition(key="metadata.cloudinary_url", match=models.MatchValue(value=url))])), wait=True)
+    finally:
+        db.client.close()

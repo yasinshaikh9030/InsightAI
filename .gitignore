@@ -25,6 +25,7 @@ backend/database/history.json
 backend/database/pdfs.json
 backend/chroma_db/
 backend/uploads/
+evals/data/raw/
 
 # OS specific files
 .DS_Store

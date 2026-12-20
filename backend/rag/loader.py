@@ -25,6 +25,12 @@ def extract_text_from_bytes(file_bytes: bytes, filename: str) -> str:
     return _extract_from_doc(doc, filename)
 
 
+def extract_pages_from_bytes(file_bytes: bytes) -> list[dict]:
+    """Return real text per page, preserving zero- and one-based page numbers."""
+    with fitz.open(stream=io.BytesIO(file_bytes), filetype="pdf") as doc:
+        return [{"page_index": index, "page_number": index + 1, "text": page.get_text()} for index, page in enumerate(doc)]
+
+
 def _extract_from_doc(doc: fitz.Document, filename: str) -> str:
     """
     Core text extraction from an open fitz.Document.

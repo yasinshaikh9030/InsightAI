@@ -1,339 +1,468 @@
 {
-  "supermarket_analysis": {
-    "table_name": "supermarket_analysis",
-    "row_count": 1000,
-    "column_count": 17,
+  "olist_orders_dataset": {
+    "table_name": "olist_orders_dataset",
+    "row_count": 99441,
+    "column_count": 8,
     "columns": [
       {
-        "name": "invoice_id",
+        "name": "order_id",
         "type": "string",
         "null_count": 0,
         "null_percentage": 0.0,
-        "unique_count": 1000,
+        "unique_count": 99441,
         "sample_values": [
-          "750-67-8428",
-          "226-31-3081",
-          "631-41-3108",
-          "123-19-1176",
-          "373-73-7910"
+          "e481f51cbdc54678b7cc49136f2d6af7",
+          "53cdb2fc8bc7dce0b6741e2150273451",
+          "47770eb9100c2d0c44946d9cf07ec65d",
+          "949d5b44dbf5de918fe9c16f97b45f8a",
+          "ad21c59c0840e6cb83a9ceb5573f8159"
         ],
         "stats": {
-          "top_value": "750-67-8428",
+          "top_value": "e481f51cbdc54678b7cc49136f2d6af7",
           "top_frequency": 1
         }
       },
       {
-        "name": "branch",
+        "name": "customer_id",
+        "type": "string",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 99441,
+        "sample_values": [
+          "9ef432eb6251297304e76186b10a928d",
+          "b0830fb4747a6c6d20dea0b8c802d7ef",
+          "41ce2a54c0b03bf3443c3d931a367089",
+          "f88197465ea7920adcdbec7375364d82",
+          "8ab97904e6daea8866dbdbc4fb7aad2c"
+        ],
+        "stats": {
+          "top_value": "9ef432eb6251297304e76186b10a928d",
+          "top_frequency": 1
+        }
+      },
+      {
+        "name": "order_status",
         "type": "categorical",
         "null_count": 0,
         "null_percentage": 0.0,
-        "unique_count": 3,
+        "unique_count": 8,
         "sample_values": [
-          "Alex",
-          "Giza",
-          "Alex",
-          "Alex",
-          "Alex"
+          "delivered",
+          "delivered",
+          "delivered",
+          "delivered",
+          "delivered"
         ],
         "stats": {
-          "top_value": "Alex",
-          "top_frequency": 340
+          "top_value": "delivered",
+          "top_frequency": 96478
         }
       },
       {
-        "name": "city",
-        "type": "categorical",
-        "null_count": 0,
-        "null_percentage": 0.0,
-        "unique_count": 3,
-        "sample_values": [
-          "Yangon",
-          "Naypyitaw",
-          "Yangon",
-          "Yangon",
-          "Yangon"
-        ],
-        "stats": {
-          "top_value": "Yangon",
-          "top_frequency": 340
-        }
-      },
-      {
-        "name": "customer_type",
-        "type": "categorical",
-        "null_count": 0,
-        "null_percentage": 0.0,
-        "unique_count": 2,
-        "sample_values": [
-          "Member",
-          "Normal",
-          "Normal",
-          "Member",
-          "Member"
-        ],
-        "stats": {
-          "top_value": "Member",
-          "top_frequency": 565
-        }
-      },
-      {
-        "name": "gender",
-        "type": "categorical",
-        "null_count": 0,
-        "null_percentage": 0.0,
-        "unique_count": 2,
-        "sample_values": [
-          "Female",
-          "Female",
-          "Female",
-          "Female",
-          "Female"
-        ],
-        "stats": {
-          "top_value": "Female",
-          "top_frequency": 571
-        }
-      },
-      {
-        "name": "product_line",
-        "type": "categorical",
-        "null_count": 0,
-        "null_percentage": 0.0,
-        "unique_count": 6,
-        "sample_values": [
-          "Health and beauty",
-          "Electronic accessories",
-          "Home and lifestyle",
-          "Health and beauty",
-          "Sports and travel"
-        ],
-        "stats": {
-          "top_value": "Fashion accessories",
-          "top_frequency": 178
-        }
-      },
-      {
-        "name": "unit_price",
-        "type": "numeric",
-        "null_count": 0,
-        "null_percentage": 0.0,
-        "unique_count": 943,
-        "sample_values": [
-          74.69,
-          15.28,
-          46.33,
-          58.22,
-          86.31
-        ],
-        "stats": {
-          "min": 10.08,
-          "max": 99.96,
-          "mean": 55.67213,
-          "median": 55.230000000000004,
-          "std": 26.49462834791978
-        }
-      },
-      {
-        "name": "quantity",
-        "type": "numeric",
-        "null_count": 0,
-        "null_percentage": 0.0,
-        "unique_count": 10,
-        "sample_values": [
-          7,
-          5,
-          7,
-          8,
-          7
-        ],
-        "stats": {
-          "min": 1.0,
-          "max": 10.0,
-          "mean": 5.51,
-          "median": 5.0,
-          "std": 2.923430595455696
-        }
-      },
-      {
-        "name": "tax_5",
-        "type": "numeric",
-        "null_count": 0,
-        "null_percentage": 0.0,
-        "unique_count": 990,
-        "sample_values": [
-          26.1415,
-          3.82,
-          16.2155,
-          23.288,
-          30.2085
-        ],
-        "stats": {
-          "min": 0.5085,
-          "max": 49.65,
-          "mean": 15.379368999999999,
-          "median": 12.088000000000001,
-          "std": 11.708825480998659
-        }
-      },
-      {
-        "name": "sales",
-        "type": "numeric",
-        "null_count": 0,
-        "null_percentage": 0.0,
-        "unique_count": 990,
-        "sample_values": [
-          548.9715,
-          80.22,
-          340.5255,
-          489.048,
-          634.3785
-        ],
-        "stats": {
-          "min": 10.6785,
-          "max": 1042.65,
-          "mean": 322.966749,
-          "median": 253.848,
-          "std": 245.88533510097187
-        }
-      },
-      {
-        "name": "date",
+        "name": "order_purchase_timestamp",
         "type": "datetime",
         "null_count": 0,
         "null_percentage": 0.0,
-        "unique_count": 89,
+        "unique_count": 98875,
         "sample_values": [
-          "2019-01-05 00:00:00",
-          "2019-03-08 00:00:00",
-          "2019-03-03 00:00:00",
-          "2019-01-27 00:00:00",
-          "2019-02-08 00:00:00"
+          "2017-10-02 10:56:33",
+          "2018-07-24 20:41:37",
+          "2018-08-08 08:38:49",
+          "2017-11-18 19:28:06",
+          "2018-02-13 21:18:39"
         ],
         "stats": {
-          "min": "2019-01-01 00:00:00",
-          "max": "2019-03-30 00:00:00"
+          "min": "2016-09-04 21:15:19",
+          "max": "2018-10-17 17:30:18"
         }
       },
       {
-        "name": "time",
+        "name": "order_approved_at",
+        "type": "string",
+        "null_count": 160,
+        "null_percentage": 0.1608994278014099,
+        "unique_count": 90733,
+        "sample_values": [
+          "2017-10-02 11:07:15",
+          "2018-07-26 03:24:27",
+          "2018-08-08 08:55:23",
+          "2017-11-18 19:45:59",
+          "2018-02-13 22:20:29"
+        ],
+        "stats": {
+          "top_value": "2018-02-27 04:31:10",
+          "top_frequency": 9
+        }
+      },
+      {
+        "name": "order_delivered_carrier_date",
+        "type": "datetime",
+        "null_count": 1783,
+        "null_percentage": 1.7930229985619612,
+        "unique_count": 81018,
+        "sample_values": [
+          "2017-10-04 19:55:00",
+          "2018-07-26 14:31:00",
+          "2018-08-08 13:50:00",
+          "2017-11-22 13:39:59",
+          "2018-02-14 19:46:34"
+        ],
+        "stats": {
+          "min": "2016-10-08 10:34:01",
+          "max": "2018-09-11 19:48:28"
+        }
+      },
+      {
+        "name": "order_delivered_customer_date",
+        "type": "datetime",
+        "null_count": 2965,
+        "null_percentage": 2.981667521444877,
+        "unique_count": 95664,
+        "sample_values": [
+          "2017-10-10 21:25:13",
+          "2018-08-07 15:27:45",
+          "2018-08-17 18:06:29",
+          "2017-12-02 00:28:42",
+          "2018-02-16 18:17:02"
+        ],
+        "stats": {
+          "min": "2016-10-11 13:46:32",
+          "max": "2018-10-17 13:22:46"
+        }
+      },
+      {
+        "name": "order_estimated_delivery_date",
         "type": "datetime",
         "null_count": 0,
         "null_percentage": 0.0,
-        "unique_count": 506,
+        "unique_count": 459,
         "sample_values": [
-          "2026-08-23 13:08:00",
-          "2026-08-23 10:29:00",
-          "2026-08-23 13:23:00",
-          "2026-08-23 20:33:00",
-          "2026-08-23 10:37:00"
+          "2017-10-18 00:00:00",
+          "2018-08-13 00:00:00",
+          "2018-09-04 00:00:00",
+          "2017-12-15 00:00:00",
+          "2018-02-26 00:00:00"
         ],
         "stats": {
-          "min": "2026-08-23 10:00:00",
-          "max": "2026-08-23 20:59:00"
-        }
-      },
-      {
-        "name": "payment",
-        "type": "categorical",
-        "null_count": 0,
-        "null_percentage": 0.0,
-        "unique_count": 3,
-        "sample_values": [
-          "Ewallet",
-          "Cash",
-          "Credit card",
-          "Ewallet",
-          "Ewallet"
-        ],
-        "stats": {
-          "top_value": "Ewallet",
-          "top_frequency": 345
-        }
-      },
-      {
-        "name": "cogs",
-        "type": "numeric",
-        "null_count": 0,
-        "null_percentage": 0.0,
-        "unique_count": 990,
-        "sample_values": [
-          522.83,
-          76.4,
-          324.31,
-          465.76,
-          604.17
-        ],
-        "stats": {
-          "min": 10.17,
-          "max": 993.0,
-          "mean": 307.58738,
-          "median": 241.76,
-          "std": 234.1765096199732
-        }
-      },
-      {
-        "name": "gross_margin_percentage",
-        "type": "numeric",
-        "null_count": 0,
-        "null_percentage": 0.0,
-        "unique_count": 1,
-        "sample_values": [
-          4.761904762,
-          4.761904762,
-          4.761904762,
-          4.761904762,
-          4.761904762
-        ],
-        "stats": {
-          "min": 4.761904762,
-          "max": 4.761904762,
-          "mean": 4.761904762,
-          "median": 4.761904762,
-          "std": 0.0
-        }
-      },
-      {
-        "name": "gross_income",
-        "type": "numeric",
-        "null_count": 0,
-        "null_percentage": 0.0,
-        "unique_count": 990,
-        "sample_values": [
-          26.1415,
-          3.82,
-          16.2155,
-          23.288,
-          30.2085
-        ],
-        "stats": {
-          "min": 0.5085,
-          "max": 49.65,
-          "mean": 15.379368999999999,
-          "median": 12.088000000000001,
-          "std": 11.708825480998659
-        }
-      },
-      {
-        "name": "rating",
-        "type": "numeric",
-        "null_count": 0,
-        "null_percentage": 0.0,
-        "unique_count": 61,
-        "sample_values": [
-          9.1,
-          9.6,
-          7.4,
-          8.4,
-          5.3
-        ],
-        "stats": {
-          "min": 4.0,
-          "max": 10.0,
-          "mean": 6.9727,
-          "median": 7.0,
-          "std": 1.7185802943791215
+          "min": "2016-09-30 00:00:00",
+          "max": "2018-11-12 00:00:00"
         }
       }
     ]
+  },
+  "olist_products_dataset": {
+    "table_name": "olist_products_dataset",
+    "row_count": 32951,
+    "column_count": 9,
+    "columns": [
+      {
+        "name": "product_id",
+        "type": "string",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 32951,
+        "sample_values": [
+          "1e9e8ef04dbcff4541ed26657ea517e5",
+          "3aa071139cb16b67ca9e5dea641aaa2f",
+          "96bd76ec8810374ed1b65e291975717f",
+          "cef67bcfe19066a932b7673e239eb23d",
+          "9dc1a7de274444849c219cff195d0b71"
+        ],
+        "stats": {
+          "top_value": "1e9e8ef04dbcff4541ed26657ea517e5",
+          "top_frequency": 1
+        }
+      },
+      {
+        "name": "product_category_name",
+        "type": "string",
+        "null_count": 610,
+        "null_percentage": 1.8512336499650999,
+        "unique_count": 73,
+        "sample_values": [
+          "perfumaria",
+          "artes",
+          "esporte_lazer",
+          "bebes",
+          "utilidades_domesticas"
+        ],
+        "stats": {
+          "top_value": "cama_mesa_banho",
+          "top_frequency": 3029
+        }
+      },
+      {
+        "name": "product_name_lenght",
+        "type": "numeric",
+        "null_count": 610,
+        "null_percentage": 1.8512336499650999,
+        "unique_count": 66,
+        "sample_values": [
+          40.0,
+          44.0,
+          46.0,
+          27.0,
+          37.0
+        ],
+        "stats": {
+          "min": 5.0,
+          "max": 76.0,
+          "mean": 48.47694876472589,
+          "median": 51.0,
+          "std": 10.245740725237239
+        }
+      },
+      {
+        "name": "product_description_lenght",
+        "type": "numeric",
+        "null_count": 610,
+        "null_percentage": 1.8512336499650999,
+        "unique_count": 2960,
+        "sample_values": [
+          287.0,
+          276.0,
+          250.0,
+          261.0,
+          402.0
+        ],
+        "stats": {
+          "min": 4.0,
+          "max": 3992.0,
+          "mean": 771.4952846232337,
+          "median": 595.0,
+          "std": 635.1152246349538
+        }
+      },
+      {
+        "name": "product_photos_qty",
+        "type": "numeric",
+        "null_count": 610,
+        "null_percentage": 1.8512336499650999,
+        "unique_count": 19,
+        "sample_values": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          4.0
+        ],
+        "stats": {
+          "min": 1.0,
+          "max": 20.0,
+          "mean": 2.1889861166939797,
+          "median": 1.0,
+          "std": 1.7367656379315444
+        }
+      },
+      {
+        "name": "product_weight_g",
+        "type": "numeric",
+        "null_count": 2,
+        "null_percentage": 0.006069618524475737,
+        "unique_count": 2204,
+        "sample_values": [
+          225.0,
+          1000.0,
+          154.0,
+          371.0,
+          625.0
+        ],
+        "stats": {
+          "min": 0.0,
+          "max": 40425.0,
+          "mean": 2276.4724877841513,
+          "median": 700.0,
+          "std": 4282.038730977007
+        }
+      },
+      {
+        "name": "product_length_cm",
+        "type": "numeric",
+        "null_count": 2,
+        "null_percentage": 0.006069618524475737,
+        "unique_count": 99,
+        "sample_values": [
+          16.0,
+          30.0,
+          18.0,
+          26.0,
+          20.0
+        ],
+        "stats": {
+          "min": 7.0,
+          "max": 105.0,
+          "mean": 30.81507784758263,
+          "median": 25.0,
+          "std": 16.914458054065967
+        }
+      },
+      {
+        "name": "product_height_cm",
+        "type": "numeric",
+        "null_count": 2,
+        "null_percentage": 0.006069618524475737,
+        "unique_count": 102,
+        "sample_values": [
+          10.0,
+          18.0,
+          9.0,
+          4.0,
+          17.0
+        ],
+        "stats": {
+          "min": 2.0,
+          "max": 105.0,
+          "mean": 16.937661234028347,
+          "median": 13.0,
+          "std": 13.637554061749494
+        }
+      },
+      {
+        "name": "product_width_cm",
+        "type": "numeric",
+        "null_count": 2,
+        "null_percentage": 0.006069618524475737,
+        "unique_count": 95,
+        "sample_values": [
+          14.0,
+          20.0,
+          15.0,
+          26.0,
+          13.0
+        ],
+        "stats": {
+          "min": 6.0,
+          "max": 118.0,
+          "mean": 23.196728277034204,
+          "median": 20.0,
+          "std": 12.079047453227835
+        }
+      }
+    ],
+    "file_url": "https://res.cloudinary.com/daec3khkt/raw/upload/v1797756081/insight_ai/csvs/olist_products_dataset_slud50.csv"
+  },
+  "olist_sellers_dataset": {
+    "table_name": "olist_sellers_dataset",
+    "row_count": 3095,
+    "column_count": 4,
+    "columns": [
+      {
+        "name": "seller_id",
+        "type": "string",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 3095,
+        "sample_values": [
+          "3442f8959a84dea7ee197c632cb2df15",
+          "d1b65fc7debc3361ea86b5f14c68d2e2",
+          "ce3ad9de960102d0677a81f5d0bb7b2d",
+          "c0f3eea2e14555b6faeea3dd58c1b1c3",
+          "51a04a8a6bdcb23deccc82b0b80742cf"
+        ],
+        "stats": {
+          "top_value": "3442f8959a84dea7ee197c632cb2df15",
+          "top_frequency": 1
+        }
+      },
+      {
+        "name": "seller_zip_code_prefix",
+        "type": "string",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 2246,
+        "sample_values": [
+          "13023",
+          "13844",
+          "20031",
+          "04195",
+          "12914"
+        ],
+        "stats": {
+          "top_value": "14940",
+          "top_frequency": 49
+        }
+      },
+      {
+        "name": "seller_city",
+        "type": "string",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 611,
+        "sample_values": [
+          "campinas",
+          "mogi guacu",
+          "rio de janeiro",
+          "sao paulo",
+          "braganca paulista"
+        ],
+        "stats": {
+          "top_value": "sao paulo",
+          "top_frequency": 694
+        }
+      },
+      {
+        "name": "seller_state",
+        "type": "string",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 23,
+        "sample_values": [
+          "SP",
+          "SP",
+          "RJ",
+          "SP",
+          "SP"
+        ],
+        "stats": {
+          "top_value": "SP",
+          "top_frequency": 1849
+        }
+      }
+    ],
+    "file_url": "https://res.cloudinary.com/daec3khkt/raw/upload/v1797756113/insight_ai/csvs/olist_sellers_dataset_wgkdia.csv"
+  },
+  "product_category_name_translation": {
+    "table_name": "product_category_name_translation",
+    "row_count": 71,
+    "column_count": 2,
+    "columns": [
+      {
+        "name": "product_category_name",
+        "type": "string",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 71,
+        "sample_values": [
+          "beleza_saude",
+          "informatica_acessorios",
+          "automotivo",
+          "cama_mesa_banho",
+          "moveis_decoracao"
+        ],
+        "stats": {
+          "top_value": "beleza_saude",
+          "top_frequency": 1
+        }
+      },
+      {
+        "name": "product_category_name_english",
+        "type": "string",
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "unique_count": 71,
+        "sample_values": [
+          "health_beauty",
+          "computers_accessories",
+          "auto",
+          "bed_bath_table",
+          "furniture_decor"
+        ],
+        "stats": {
+          "top_value": "health_beauty",
+          "top_frequency": 1
+        }
+      }
+    ],
+    "file_url": "https://res.cloudinary.com/daec3khkt/raw/upload/v1797756144/insight_ai/csvs/product_category_name_translation_xrrlzn.csv"
   }
 }

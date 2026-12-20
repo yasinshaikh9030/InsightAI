@@ -6,7 +6,8 @@ import pandas as pd
 from sqlalchemy import inspect, text
 from backend.config import UPLOAD_DIR, DATABASE_DIR
 from backend.database import engine, drop_table
-from backend.utils.cleaning import clean_dataset
+from backend.utils.cleaning import clean_dataset, is_identifier
+from backend.services.evaluation_data import save_raw_upload
 from backend.utils.profiling import generate_profile
 from backend.models import TableProfile
 from backend.services.cloudinary_service import upload_file_to_cloudinary, is_cloudinary_configured
@@ -67,7 +68,10 @@ def process_csv_upload(file_path: Path, filename: str) -> TableProfile:
             logger.error(f"Cloudinary upload failed for CSV '{filename}': {e}")
 
     # 2. Read CSV
-    df = pd.read_csv(file_path)
+    save_raw_upload(file_path.read_bytes(), filename, "csv")
+    headers = pd.read_csv(file_path, nrows=0).columns
+    identifier_types = {name: "string" for name in headers if is_identifier(name)}
+    df = pd.read_csv(file_path, dtype=identifier_types)
     table_name = _sanitize_table_name(filename)
 
     # 3. Clean dataset
@@ -103,7 +107,10 @@ def get_table_list() -> list:
 
 def delete_table(table_name: str):
     """Drops a table from the database and clears cached profile."""
+    if table_name not in get_table_list():
+        raise ValueError("Dataset not found or cannot be deleted.")
     drop_table(table_name)
+    _load_profiles_cache()
     global _PROFILE_CACHE
     if table_name in _PROFILE_CACHE:
         del _PROFILE_CACHE[table_name]

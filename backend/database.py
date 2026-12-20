@@ -88,6 +88,7 @@ def execute_raw_sql(query: str):
 def drop_table(table_name: str):
     """Drops a table from the database if it exists."""
     with engine.connect() as conn:
-        conn.execute(text(f'DROP TABLE IF EXISTS "{table_name}"'))
+        quoted_name = conn.dialect.identifier_preparer.quote_identifier(table_name)
+        conn.execute(text(f'DROP TABLE IF EXISTS {quoted_name}'))
         conn.commit()
     logger.info(f"Dropped table: {table_name}")

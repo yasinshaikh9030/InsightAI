@@ -55,7 +55,7 @@ function Analytics() {
   };
 
   const handleDeleteTable = async (tableName) => {
-    if (!window.confirm(`Are you sure you want to delete the dataset "${tableName}"?`)) {
+    if (!window.confirm(`Delete "${tableName}" from the database? Evaluation source copies will be kept.`)) {
       return;
     }
     try {

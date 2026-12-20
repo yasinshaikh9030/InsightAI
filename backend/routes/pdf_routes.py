@@ -45,10 +45,12 @@ async def delete_pdf_file(filename: str):
     try:
         # Check it exists in Cloudinary first
         pdfs = get_processed_pdfs()
-        if not any(p["filename"] == filename for p in pdfs):
+        matches = [p for p in pdfs if p["filename"] == filename]
+        if not matches:
             raise HTTPException(status_code=404, detail=f"PDF '{filename}' not found in Cloudinary index.")
-
-        result = delete_pdf(filename)
+        if len(matches) != 1:
+            raise HTTPException(status_code=409, detail="Multiple PDFs have the same displayed filename; deletion requires an unambiguous match.")
+        result = delete_pdf(filename, matches[0])
         return result
     except HTTPException:
         raise
