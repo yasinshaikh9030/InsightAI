@@ -1,0 +1,15 @@
+{
+  "description": "Ten provisional fixed-context questions from local Walmart annual filings; not official FinanceBench examples. PDF page numbers are one-based.",
+  "cases": [
+    {"id":"g01","question":"What were Walmart's total revenues in fiscal 2017?","source":"WALMART_2017_10K.pdf","page_number":6,"context":["During fiscal 2017 , we generated total revenues of $485.9 billion , which was primarily comprised of net sales of $481.3 billion ."]},
+    {"id":"g02","question":"What were Walmart's net sales in fiscal 2017?","source":"WALMART_2017_10K.pdf","page_number":6,"context":["During fiscal 2017 , we generated total revenues of $485.9 billion , which was primarily comprised of net sales of $481.3 billion ."]},
+    {"id":"g03","question":"How many customers did Walmart serve weekly, and how many stores did it have?","source":"WALMART_2017_10K.pdf","page_number":6,"context":["Each week, we serve over 260 million customers who visit our 11,695 stores under 59 banners in 28 countries and e-commerce websites in 11 countries."]},
+    {"id":"g04","question":"What are Walmart's three reportable segments?","source":"WALMART_2017_10K.pdf","page_number":6,"context":["Our operations comprise three reportable segments: Walmart U.S., Walmart International and Sam's Club."]},
+    {"id":"g05","question":"When did Walmart open its first Sam's Club and first supercenter?","source":"WALMART_2017_10K.pdf","page_number":6,"context":["In 1983, we opened our first Sam's Club, and in 1988, we opened our first supercenter."]},
+    {"id":"g06","question":"When did Walmart open its first Neighborhood Market?","source":"WALMART_2017_10K.pdf","page_number":6,"context":["In 1998, we opened our first Neighborhood Market."]},
+    {"id":"g07","question":"What share of Walmart's fiscal 2017 net sales came from Walmart U.S.?","source":"WALMART_2017_10K.pdf","page_number":7,"context":["Walmart U.S. generated approximately 64% of our net sales in fiscal 2017 , and of our three segments, Walmart U.S. is the largest and has historically had the highest gross profit as a percentage of net sales"]},
+    {"id":"g08","question":"What were Walmart U.S. net sales in fiscal 2017 and 2016?","source":"WALMART_2017_10K.pdf","page_number":7,"context":["The Walmart U.S. segment had net sales of $307.8 billion , $298.4 billion and $288.0 billion for fiscal 2017 , 2016 and 2015 , respectively."]},
+    {"id":"g09","question":"What share of Walmart's fiscal 2016 net sales came from Walmart International?","source":"WALMART_2016_10K.pdf","page_number":6,"context":["Walmart International generated approximately 26% of our fiscal 2016 net sales."]},
+    {"id":"g10","question":"What was Walmart's fiscal 2017 operating income?","source":"WALMART_2017_10K.pdf","page_number":6,"context":["During fiscal 2017 , we generated total revenues of $485.9 billion , which was primarily comprised of net sales of $481.3 billion ."],"expect_abstention":true}
+  ]
+}

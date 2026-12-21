@@ -21,6 +21,7 @@ Evaluate the generic InsightAI application with component-level retrieval and ge
 - [x] Save a checkpoint into the HTML report after each evaluated question; allow compatible incomplete runs to resume, reuse completed results and cached retrieval for failed questions, and stop on persistent quota/access failures.
 - [x] Add evaluation-only dense and optional CPU cross-encoder reranking strategies. The production retriever and existing Qdrant collection remain unchanged.
 - [x] Add configurable judge pacing, a bounded HTTP 429 retry respecting short Retry-After values, and exit/resume on longer quota resets.
+- [x] Consolidate retrieval strategy and terminal output into the main runner; keep the judge and shared HTML reporting separate.
 - [x] Save run history and comparisons in a single HTML report; mark errors separately from failed evidence matches. Existing legacy TXT/JSON reports are left untouched.
 - [x] Generate a local HTML dashboard from JSON and standalone text reports, automatically after retrieval runs and on demand for other evaluation reports.
 - [x] Show per-question precision and claim recall, errors, and final averages in the terminal; use color when supported and plain text otherwise.
@@ -29,7 +30,10 @@ Evaluate the generic InsightAI application with component-level retrieval and ge
 - [ ] Capture a complete corpus/collection version and embedding/chunking settings automatically for reproducible comparisons. Current checkpoint only verifies collection name/count and golden hash; equal counts do not prove identical content.
 - [ ] Label all relevant passages needed for true Precision@k and Recall@k; implement and independently validate those metrics.
 - [ ] Integrate DeepEval with the explicitly configured Groq judge and add contextual precision and recall as separately named judge-based metrics.
-- [ ] Create unstructured generator test set, fixed contexts and faithfulness, answer relevance and citation evaluations.
+- [x] Create an initial 10-question unstructured generator set with fixed PDF contexts and custom claim-based faithfulness and answer relevance scores using the application model and evaluation judge.
+- [x] Review the initial generator baseline and replace mandatory generic insights/recommendations with concise, evidence-grounded answers. Treat agent iteration-limit messages as errors and fingerprint the generator prompt for new runs.
+- [ ] Independently human-review and diversify the generator cases; add DeepEval metric integration and compare metrics with human judgments.
+- [ ] Add citation evaluation; current generator runner does not score citations.
 - [ ] Define a consistent citation format carrying source document and one-based PDF page, preserving the corresponding zero-based page index for FinanceBench labels.
 - [ ] Evaluate citation presence, source/page validity, claim-level support, and citation coverage independently; distinguish missing citations, incorrect references, and unsupported claims. Specify how to score answers with no factual claims and unanswerable questions.
 - [ ] Add human-reviewed gold references with document identifier, page, supporting passage, and acceptable alternatives; compare exact references deterministically and use the configured judge to assess whether cited evidence supports a claim.
@@ -50,6 +54,14 @@ The runner reads the live collection, which can change. Comparison files warn wh
 Measure these separately: **citation presence** (an answer cites when expected), **reference validity** (the cited document and page exist and were supplied to the generator), **citation support** (the referenced passage supports the associated claim), and **citation coverage** (the fraction of factual claims with supporting citations). A valid page is not automatically evidence for a claim. Document and page checks should be deterministic; claim support can use a judge calibrated against human-reviewed examples. Record both the user-facing page number and the zero-based PDF index to prevent off-by-one errors. Missing provenance or an answer that appropriately abstains must not be counted as a valid citation.
 
 The current PDF search tool returns source filename, page and chunk index to the agent, but the answer is not guaranteed to contain structured, claim-level citations. Citation evaluation and any required output-contract changes remain future tasks; the current retrieval runner does not measure citation accuracy.
+
+## Generator component evaluation
+
+`componant_level/generator/golden.json` provides ten questions and fixed source-verified PDF contexts, including one insufficient-context case. `evaluate.py` constructs the application's tool-calling agent using the real `get_llm()` model and `SYSTEM_PROMPT`, substituting a fixed-context `search_pdf_documents` tool. It adds an instruction that the database tools are unavailable and this tool must be used; therefore this evaluates an isolated variant, not the exact full production agent or live retrieval. No user history or MLflow interaction is saved.
+
+The same Groq judge helper used by retrieval makes one combined request for a list of answer statements, their context support, and question relevance. These are custom claim-based metrics inspired by the reference project's DeepEval workflow, not actual DeepEval built-in metric results. Faithfulness = supported factual statements / factual statements; relevance = relevant substantive statements / all substantive statements. Zero-denominator scores are N/A and excluded from their metric's average; counts and abstention verdicts are reported separately. Generator and judge models may be identical, so human review is important.
+
+Run from the project root: `python evals\componant_level\generator\evaluate.py --validate-only`, then `python evals\componant_level\generator\evaluate.py --limit 2`, then `python evals\componant_level\generator\evaluate.py` for all ten. The application generator uses `GROQ_API_KEY` and `LLM_MODEL` from `backend/.env`; the judge uses `EVAL_GROQ_API_KEY` and `EVAL_GROQ_MODEL` from `evals/.env`. Context and generated answers are sent to the configured hosted models. Run history is checkpointed in the common HTML file; use `--resume run_NNN` after quota errors. A resumed case reuses its previously generated answer.
 
 ## Initial commands
 

@@ -3,8 +3,7 @@ from unittest.mock import Mock, patch
 
 from judge import JudgeRateLimitError, parse_retry_after
 from langchain_core.documents import Document
-from strategies import retrieve
-from run import judge_with_retry, summarize
+from run import judge_with_retry, retrieve, summarize
 
 
 class ExperimentTests(unittest.TestCase):

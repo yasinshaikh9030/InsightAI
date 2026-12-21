@@ -14,8 +14,6 @@ from pathlib import Path
 import fitz
 from dotenv import dotenv_values
 from judge import JudgeAccessError, JudgeRateLimitError, evaluate as judge_retrieval
-from console import print_start, print_progress, print_case, print_error, print_summary
-from strategies import retrieve
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
@@ -24,6 +22,75 @@ from evals.report_html import generate_report, load_history
 HERE = Path(__file__).resolve().parent
 REPORTS = ROOT / "evals" / "eval_report"
 GOLDEN = HERE / "golden_15.json"
+
+
+def enable_color():
+    if "NO_COLOR" in os.environ or not sys.stdout.isatty():
+        return False
+    if os.name != "nt":
+        return True
+    try:
+        import ctypes
+        kernel = ctypes.windll.kernel32
+        handle, mode = kernel.GetStdHandle(-11), ctypes.c_uint()
+        return bool(kernel.GetConsoleMode(handle, ctypes.byref(mode)) and kernel.SetConsoleMode(handle, mode.value | 4))
+    except (AttributeError, OSError):
+        return False
+
+
+COLOR_ENABLED = enable_color()
+
+
+def color(text, tone):
+    codes = {"cyan": "36", "green": "32", "yellow": "33", "red": "31", "bold": "1"}
+    return f"\033[{codes[tone]}m{text}\033[0m" if COLOR_ENABLED else str(text)
+
+
+def percentage(value):
+    return "N/A" if value is None else f"{value:.1%}"
+
+
+def print_start(name, total, k, model):
+    print(color(f"\n{name} | {total} questions | top {k} | judge: {model}", "cyan"), flush=True)
+
+
+def print_progress(index, total, case_id):
+    print(color(f"[{index}/{total}] {case_id} - retrieving and judging...", "cyan"), flush=True)
+
+
+def print_case(index, total, case_id, k, precision, recall):
+    print(f"{color(f'[{index}/{total}] {case_id}', 'green')}  Precision@{k}: {percentage(precision)}  |  Claim recall@{k}: {percentage(recall)}", flush=True)
+
+
+def print_error(index, total, case_id, error_type):
+    print(color(f"[{index}/{total}] {case_id} - ERROR: {error_type} (see report)", "red"), flush=True)
+
+
+def print_summary(run):
+    k = run["k"]
+    print(color("\n--- Evaluation summary ---", "bold"))
+    print(f"Completed: {run['completed']}/{run['limit']}  |  Errors: {run['errors']}")
+    print(color(f"Average precision@{k}:    {percentage(run['average_precision_at_k'])}", "green"))
+    print(color(f"Average claim recall@{k}: {percentage(run['average_claim_recall_at_k'])}", "cyan"))
+    if not run["complete_all_questions"]:
+        print(color("Incomplete run: averages use only successful questions.", "yellow"))
+
+
+def retrieve(db, query, k, strategy="dense", candidate_count=20, reranker=None):
+    """Retrieve candidates and optionally rerank them; never write to Qdrant."""
+    start = time.perf_counter()
+    rows = db.similarity_search_with_score(query, k=k if strategy == "dense" else max(k, candidate_count))
+    candidates = [{"document": doc, "original_rank": i, "similarity_score": float(score)} for i, (doc, score) in enumerate(rows, 1)]
+    if strategy == "rerank":
+        if reranker is None:
+            raise ValueError("Reranker is not initialized.")
+        scores = reranker.predict([(query, item["document"].page_content) for item in candidates]) if candidates else []
+        for item, score in zip(candidates, scores):
+            item["reranking_score"] = float(score)
+        candidates.sort(key=lambda item: item["reranking_score"], reverse=True)
+    for index, item in enumerate(candidates, 1):
+        item["final_rank"] = index
+    return candidates[:k], time.perf_counter() - start
 
 
 def normalize(text):
