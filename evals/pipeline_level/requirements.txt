@@ -1,0 +1,2 @@
+# Match the version used by temp/rag-eval-deepeval/pyproject.toml.
+deepeval==4.1.5

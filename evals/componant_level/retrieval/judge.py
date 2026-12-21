@@ -28,10 +28,12 @@ def parse_retry_after(value):
             return None
 
 
-def judge_json(instruction, data, *, api_key, model="openai/gpt-oss-20b", timeout=90):
+def judge_json(instruction, data, *, api_key, model="openai/gpt-oss-20b", timeout=90, schema=None):
     if not api_key or api_key == "replace_with_your_groq_api_key":
         raise ValueError("Set EVAL_GROQ_API_KEY in evals/.env.")
     payload = {"model": model, "stream": False, "temperature": 0, "response_format": {"type": "json_object"}, "messages": [{"role": "system", "content": instruction}, {"role": "user", "content": json.dumps(data, ensure_ascii=False)}]}
+    if schema and model in {"openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"}:
+        payload["response_format"] = {"type": "json_schema", "json_schema": {"name": "rag_triad", "strict": True, "schema": schema}}
     request = Request("https://api.groq.com/openai/v1/chat/completions", data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}", "User-Agent": "Mozilla/5.0"}, method="POST")
     try:
         with urlopen(request, timeout=timeout) as response:
@@ -41,7 +43,11 @@ def judge_json(instruction, data, *, api_key, model="openai/gpt-oss-20b", timeou
             raise JudgeRateLimitError(parse_retry_after(exc.headers.get("Retry-After"))) from exc
         if exc.code in (401, 403):
             raise JudgeAccessError(f"Groq returned HTTP {exc.code}; check API key, model permissions, or network access. Evaluation stopped.") from exc
-        raise RuntimeError(f"Groq judge request failed (HTTP {exc.code}); check the evaluation key, model and rate limits.") from exc
+        try:
+            detail = json.loads(exc.read()).get("error", {}).get("message", "")
+        except (ValueError, AttributeError):
+            detail = ""
+        raise RuntimeError(f"Groq judge request failed (HTTP {exc.code}): {detail or 'check model and request settings'}") from exc
     except URLError as exc:
         raise RuntimeError("Could not connect to the Groq judge; check network access.") from exc
     try:

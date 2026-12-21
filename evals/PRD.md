@@ -41,6 +41,8 @@ Evaluate the generic InsightAI application with component-level retrieval and ge
 - [ ] Create separate structured Olist generator test set and verified SQL reference answers. Note that the currently uploaded subset does not include all Olist tables.
 - [ ] Add LangSmith as optional opt-in experiment tracking, including data-sharing controls.
 - [ ] Add end-to-end, regression, boundary and unanswerable-question tests.
+- [x] Add a PDF RAG pipeline runner that captures the actual app retriever context and calculates a custom RAG triad: context relevance, faithfulness and answer relevance.
+- [ ] Diversify and human-review pipeline questions, investigate tool-routing failures, and add separate correctness, citation and regression tests.
 - [ ] Review low-scoring cases and run controlled comparisons of chunk size, overlap, k and other improvements.
 
 ## Measurement notes
@@ -54,6 +56,12 @@ The runner reads the live collection, which can change. Comparison files warn wh
 Measure these separately: **citation presence** (an answer cites when expected), **reference validity** (the cited document and page exist and were supplied to the generator), **citation support** (the referenced passage supports the associated claim), and **citation coverage** (the fraction of factual claims with supporting citations). A valid page is not automatically evidence for a claim. Document and page checks should be deterministic; claim support can use a judge calibrated against human-reviewed examples. Record both the user-facing page number and the zero-based PDF index to prevent off-by-one errors. Missing provenance or an answer that appropriately abstains must not be counted as a valid citation.
 
 The current PDF search tool returns source filename, page and chunk index to the agent, but the answer is not guaranteed to contain structured, claim-level citations. Citation evaluation and any required output-contract changes remain future tasks; the current retrieval runner does not measure citation accuracy.
+
+## RAG pipeline triad
+
+Install the pipeline evaluation dependency with `pip install -r evals\pipeline_level\requirements.txt` in an environment with the backend dependencies. Run `python evals\pipeline_level\run.py --limit 1` for a smoke check, then omit `--limit` for all ten questions. Resume an incomplete DeepEval run with `--resume run_NNN`. The test uses only questions from the generator golden set: it calls the real application agent and captures its actual PDF retrieval, without saving chat history or MLflow interactions. Database schema and Cloudinary may also be accessed by the agent. Cases without a PDF retrieval call are errors.
+
+The workflow adapts `temp/rag-eval-deepeval/evals/eval_rag_pipeline.py`: DeepEval's ContextualRelevancyMetric, FaithfulnessMetric and AnswerRelevancyMetric evaluate an LLMTestCase using a Groq custom judge and a threshold of 0.7. Metrics run sequentially and are checkpointed separately in the common HTML report. DeepEval may make several judge calls per metric; the default minimum spacing is 15 seconds between requests. Empty retrieval context is not scored for context relevance or faithfulness. Averages include only scored cases and show denominators. Previous custom triad runs use different definitions and must not be compared as DeepEval scores. Citations and answer correctness are not measured by this triad; judge results require human review.
 
 ## Generator component evaluation
 
