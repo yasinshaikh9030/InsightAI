@@ -26,6 +26,11 @@ backend/database/pdfs.json
 backend/chroma_db/
 backend/uploads/
 evals/data/raw/
+evals/data/financebench/*.pdf
+evals/eval_report/run_*.json
+evals/eval_report/run_*.txt
+evals/eval_report/comparison.txt
+evals/eval_report/index.html
 
 # OS specific files
 .DS_Store

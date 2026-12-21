@@ -1,0 +1,20 @@
+{
+  "description": "15-question provisional retrieval subset based on the two uploaded Walmart filings. Not official FinanceBench examples; source evidence must be human reviewed.",
+  "cases": [
+    {"id":"w17-01","question":"What were Walmart's total revenues in fiscal 2017?","ideal_answer":"$485.9 billion.","source":"WALMART_2017_10K.pdf","page_number":6,"evidence":"total revenues of $485.9 billion"},
+    {"id":"w17-02","question":"What were Walmart's net sales in fiscal 2017?","ideal_answer":"$481.3 billion.","source":"WALMART_2017_10K.pdf","page_number":6,"evidence":"net sales of $481.3 billion"},
+    {"id":"w17-03","question":"How many Walmart stores were reported in the 2017 annual filing?","ideal_answer":"11,695 stores.","source":"WALMART_2017_10K.pdf","page_number":6,"evidence":"11,695 stores"},
+    {"id":"w17-04","question":"How many customers did Walmart serve each week according to its 2017 filing?","ideal_answer":"Over 260 million customers per week.","source":"WALMART_2017_10K.pdf","page_number":6,"evidence":"over 260 million customers"},
+    {"id":"w17-06","question":"What are Walmart's three reportable segments in its fiscal 2017 filing?","ideal_answer":"Walmart U.S., Walmart International and Sam's Club.","source":"WALMART_2017_10K.pdf","page_number":6,"evidence":"Walmart U.S., Walmart International and Sam's Club"},
+    {"id":"w17-07","question":"When does Walmart's fiscal year end for its US and Canadian operations?","ideal_answer":"January 31.","source":"WALMART_2017_10K.pdf","page_number":6,"evidence":"Our fiscal year ends on January 31"},
+    {"id":"w17-09","question":"Where did the first Wal-Mart Discount City open?","ideal_answer":"Rogers, Arkansas.","source":"WALMART_2017_10K.pdf","page_number":6,"evidence":"opened in Rogers, Arkansas"},
+    {"id":"w17-10","question":"In which year did Walmart open its first Sam's Club?","ideal_answer":"1983.","source":"WALMART_2017_10K.pdf","page_number":6,"evidence":"In 1983, we opened our first Sam's Club"},
+    {"id":"w17-12","question":"In which year did Walmart open its first Neighborhood Market?","ideal_answer":"1998.","source":"WALMART_2017_10K.pdf","page_number":6,"evidence":"In 1998, we opened our first Neighborhood Market"},
+    {"id":"w17-13","question":"What percentage of Walmart's fiscal 2017 net sales came from Walmart U.S.?","ideal_answer":"Approximately 64%.","source":"WALMART_2017_10K.pdf","page_number":7,"evidence":"approximately 64% of our net sales"},
+    {"id":"w17-16","question":"What were Walmart U.S. net sales for fiscal 2017?","ideal_answer":"$307.8 billion.","source":"WALMART_2017_10K.pdf","page_number":7,"evidence":"net sales of $307.8 billion"},
+    {"id":"w16-01","question":"What percentage of Walmart's fiscal 2016 net sales came from Walmart U.S.?","ideal_answer":"Approximately 62%.","source":"WALMART_2016_10K.pdf","page_number":6,"evidence":"approximately 62% of our net sales"},
+    {"id":"w16-02","question":"What percentage of Walmart's fiscal 2016 net sales came from Walmart International?","ideal_answer":"Approximately 26%.","source":"WALMART_2016_10K.pdf","page_number":6,"evidence":"approximately 26% of our fiscal 2016 net sales"},
+    {"id":"w16-03","question":"What percentage of Walmart's fiscal 2016 net sales came from Sam's Club?","ideal_answer":"Approximately 12%.","source":"WALMART_2016_10K.pdf","page_number":6,"evidence":"approximately 12% of our fiscal 2016 net sales"},
+    {"id":"w16-04","question":"How many US states had Sam's Club operations in Walmart's fiscal 2016 report?","ideal_answer":"48 states.","source":"WALMART_2016_10K.pdf","page_number":6,"evidence":"operates in 48 states"}
+  ]
+}
